@@ -21,8 +21,11 @@ button,textarea,select{font:inherit}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 /* Màn hình nhập danh sách: bảng đen */
-#setup{min-height:100%;display:grid;place-items:center;padding:20px;
-background:radial-gradient(ellipse at 30% 0,#2d4439 0,var(--board2) 70%)}
+#setup{position:relative;min-height:100%;display:grid;place-items:center;padding:20px 20px 48px;overflow:hidden;
+background:radial-gradient(ellipse 130% 38% at 50% 108%,#6fbf68 0 60%,transparent 61%),radial-gradient(ellipse 70% 28% at 12% 106%,#58ad52 0 60%,transparent 61%),linear-gradient(#8fd3ff,#e8f8ff 72%)}
+.cloud{position:absolute;left:0;font-size:clamp(3rem,9vw,6rem);opacity:.92;animation:drift 70s linear infinite;pointer-events:none}
+@keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
+.board{z-index:1}
 .board{position:relative;width:min(720px,100%);background:radial-gradient(circle at 20% 8%,rgba(255,255,255,.07),transparent 45%),var(--board);border:10px solid #b98a54;border-radius:14px;
 box-shadow:0 0 0 3px #8d6738,0 18px 40px rgba(0,0,0,.45);padding:clamp(18px,4vw,34px)}
 h1{margin:0 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.25);font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
@@ -42,6 +45,13 @@ background:#3b5546;color:var(--chalk);transition:transform .12s}
 .btn.go{background:var(--sun);color:var(--ink);font-size:1.2rem;padding:14px 26px;box-shadow:0 4px 0 #c99a14}
 .btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #a93a18}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.drop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:2px dashed #9db7a5;border-radius:12px;background:rgba(255,255,255,.04);transition:background .15s,border-color .15s}
+.drop.over{background:rgba(255,201,60,.18);border-color:var(--sun)}
+.drop span{color:#cfd8c9;flex:1;min-width:200px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.chip{padding:4px 11px;border-radius:999px;font-weight:700;font-size:.92rem;color:var(--ink)}
+.chip.more{background:transparent;color:#cfd8c9;border:1px dashed #7f9a88}
+.note{color:var(--sun);font-weight:700;min-height:1.3em;margin:6px 0 0}
 .err{color:#ffb4a0;min-height:1.3em;margin:8px 0 0;font-weight:700}
 
 /* Màn hình chơi: sân cỏ */
@@ -53,29 +63,37 @@ repeating-linear-gradient(90deg,#86cf74 0 80px,#7bc76b 80px 160px);}
 .bar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;justify-content:space-between;
 padding:calc(10px + env(safe-area-inset-top,0)) 12px 10px;pointer-events:none}
 .bar>*{pointer-events:auto}
-.pill{background:rgba(27,42,34,.88);color:var(--chalk);border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
+.pill{box-shadow:0 3px 0 rgba(0,0,0,.25);backdrop-filter:blur(4px);background:rgba(27,42,34,.88);color:var(--chalk);border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
 .dock{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0));display:flex;justify-content:center;gap:10px;padding:0 12px;pointer-events:none}.dock>*{pointer-events:auto}#catch{font-size:1.15rem;animation:nudge 1.6s ease-in-out infinite}#catch:disabled{visibility:hidden}@keyframes nudge{50%{transform:translateY(-6px)}}
 #ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,32,26,.62);padding:18px;text-align:center}
 .card{background:var(--board);border:8px solid #b98a54;border-radius:16px;padding:clamp(18px,4vw,34px);max-width:min(780px,100%);
 box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
-.card .lead{margin:0;color:var(--sun);font-weight:900;font-size:clamp(1.1rem,3vw,1.5rem)}
+.card .lead{margin:0;color:var(--chalk);font-weight:900;font-size:clamp(1.1rem,3vw,1.5rem)}
 .names{display:flex;flex-direction:column;gap:6px;margin:10px 0 18px}
-.names b{font-size:clamp(2rem,8vw,4.8rem);line-height:1.05;font-weight:900;overflow-wrap:anywhere}
+.names b{color:var(--sun);text-shadow:0 4px 0 rgba(0,0,0,.35);font-size:clamp(2rem,8vw,4.8rem);line-height:1.05;font-weight:900;overflow-wrap:anywhere}
 .names.many b{font-size:clamp(1.6rem,6vw,3.2rem)}
 .party{font-size:clamp(2.5rem,8vw,4rem);line-height:1}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.card{animation:none}.btn{transition:none}#catch{animation:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.btn{transition:none}#catch,.cloud{animation:none}}
 </style>
 </head>
 <body>
 
 <main id="setup">
+  <span class="cloud" style="top:5%" aria-hidden="true">☁️</span><span class="cloud" style="top:21%;font-size:4rem;animation-duration:100s;animation-delay:-55s" aria-hidden="true">☁️</span>
   <section class="board">
     <h1>🐐 Bịt mắt bắt dê</h1>
     <p class="sub">Nhập danh sách lớp, rồi để thầy cô bịt mắt đuổi bắt. Bắt được bạn nào, bạn đó lên bảng!</p>
+    <div class="drop" id="drop">
+      <button class="btn" id="pick" type="button">📂 Chọn file danh sách</button>
+      <span>Hỗ trợ .txt, .csv, .xlsx. Hoặc kéo file thả vào đây, hoặc dán danh sách từ Excel, Word, Zalo vào ô bên dưới.</span>
+      <input type="file" id="file" accept=".txt,.csv,.tsv,.xlsx,.xls" hidden>
+    </div>
     <label class="t" for="names">Danh sách học sinh (mỗi dòng một tên)</label>
     <textarea id="names" placeholder="Nguyễn Văn An&#10;Trần Thị Bình&#10;Lê Minh Châu" spellcheck="false"></textarea>
     <p class="meta" id="count">0 học sinh</p>
+    <div class="chips" id="chips" aria-label="Xem trước danh sách"></div>
+    <p class="note" id="note" role="status"></p>
     <div class="row">
       <label>Bắt mỗi lượt
         <select id="per"><option value="1">1 bạn</option><option value="2">2 bạn</option><option value="3">3 bạn</option><option value="5">5 bạn</option></select>
@@ -140,23 +158,65 @@ function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=
 
 /* ---------- Màn hình nhập ---------- */
 const ta=$("#names");
+const HDR=/^(stt|tt|số thứ tự|họ và tên|họ tên|họ & tên|tên|name|full name|lớp|mã học sinh|mã hs)$/i;
+const letters=t=>t.replace(/[^\p{L}]/gu,"").length;
 function parse(txt){
-  return txt.split(/[\n\r,;\t]+/).map(s=>s.replace(/^\s*\d+\s*[.)\-:]\s*/,"").trim()).filter(Boolean);
+  const lines=txt.replace(/\r/g,"").split("\n").map(l=>l.trim()).filter(Boolean);
+  const rows=(lines.length===1&&/[,;]/.test(lines[0]))?lines[0].split(/[,;]+/).map(x=>[x]):lines.map(l=>l.split(/\t|;|,/));
+  const out=[];
+  rows.forEach(cells=>{
+    cells=cells.map(c=>c.replace(/^["'\s]+|["'\s]+$/g,"")).filter(c=>letters(c)>0&&!/^\d+\s*[A-Za-z]{0,2}\d*$/.test(c));
+    if(!cells.length)return;
+    cells.sort((a,b)=>letters(b)-letters(a));
+    const nm=cells[0].replace(/^\s*\d+\s*[.)\-:]\s*/,"").trim();
+    if(nm&&!HDR.test(nm))out.push(nm);
+  });
+  return out;
 }
 function pool(){return st.names.filter(n=>!(st.noRepeat&&st.called.includes(n)))}
 function refresh(){
-  const n=parse(ta.value).length;
-  $("#count").textContent=n+" học sinh";
+  const list=parse(ta.value),n=list.length,dup=n-new Set(list).size;
+  $("#count").textContent=n+" học sinh"+(dup?" (có "+dup+" tên trùng, vẫn tính riêng từng bạn)":"");
+  const box=$("#chips");
+  box.replaceChildren(...list.slice(0,20).map((nm,i)=>{const e=document.createElement("span");e.className="chip";e.textContent=nm;e.style.background="hsl("+(i*47%360)+",75%,85%)";return e}));
+  if(n>20){const m=document.createElement("span");m.className="chip more";m.textContent="+"+(n-20)+" bạn nữa";box.append(m)}
   const c=st.called.filter(x=>st.names.includes(x)).length;
   $("#called").hidden=$("#reset").hidden=!(st.noRepeat&&c>0);
   $("#called").textContent="Đã gọi: "+c+" bạn";
 }
 ta.addEventListener("input",refresh);
+const note=m=>{$("#note").textContent=m};
+async function readFile(f){
+  try{
+    const ext=(f.name.split(".").pop()||"").toLowerCase(),buf=await f.arrayBuffer();let txt;
+    if(ext==="xlsx"||ext==="xls"){
+      note("Đang đọc file Excel...");
+      if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=ok;sc.onerror=no;document.head.append(sc)});
+      const wb=XLSX.read(buf,{type:"array"});
+      txt=XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{FS:"\t"});
+    }else{
+      txt=new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/,"");
+      if(txt.includes("\uFFFD"))txt=new TextDecoder("windows-1258").decode(buf);
+    }
+    const list=parse(txt);
+    if(!list.length){note("Không tìm thấy tên nào trong file này.");return}
+    ta.value=list.join("\n");refresh();note("Đã nạp "+list.length+" học sinh từ “"+f.name+"”.");
+  }catch(e){note("Không đọc được file. Hãy lưu thành .csv hoặc dán trực tiếp vào ô bên dưới.")}
+}
+$("#pick").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=""};
+const dz=$("#drop");
+["dragenter","dragover"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove("over")}));
+dz.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+ta.addEventListener("dragover",e=>e.preventDefault());
+ta.addEventListener("drop",e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();readFile(f)}});
+ta.addEventListener("paste",()=>setTimeout(()=>{if(/\t|,|;/.test(ta.value))ta.value=parse(ta.value).join("\n");refresh()},0));
 $("#sample").onclick=()=>{
   ta.value=["Nguyễn Văn An","Trần Thị Bình","Lê Minh Châu","Phạm Quốc Dũng","Hoàng Thu Hà","Vũ Gia Huy","Đặng Khánh Linh","Bùi Đức Mạnh","Ngô Bảo Ngọc","Đỗ Thanh Phong","Lý Mai Quyên","Phan Tuấn Tú"].join("\n");
   refresh();
 };
-$("#clear").onclick=()=>{ta.value="";st.names=[];st.called=[];save();refresh()};
+$("#clear").onclick=()=>{note("");ta.value="";st.names=[];st.called=[];save();refresh()};
 $("#reset").onclick=()=>{st.called=[];save();refresh()};
 $("#start").onclick=()=>{
   const names=parse(ta.value);
@@ -196,7 +256,7 @@ function resize(){
   const n=Math.max(1,goats.length||pool().length);
   G=clamp(Math.sqrt(W*H/(n*15)),26,64);S=clamp(G*1.7,54,96);
   T.r=S*.55;T.base=W*.15;
-  if(W!==lastW||!decor.length){lastW=W;decor=Array.from({length:Math.round(W*H/22000)},()=>({x:Math.random()*W,y:Math.random()*H,e:["🌼","🌷","🌿","🍀","🌸"][Math.floor(Math.random()*5)],s:12+Math.random()*10}))}
+  if(W!==lastW||!decor.length){lastW=W;decor=Array.from({length:Math.round(W*H/22000)},()=>({x:Math.random()*W,y:Math.random()*H,e:["🌼","🌷","🌿","🍀","🌸"][Math.floor(Math.random()*5)],s:12+Math.random()*10})).concat(Array.from({length:6},(_,i)=>({x:i%2?W-30-Math.random()*40:30+Math.random()*40,y:H*(.25+.2*Math.floor(i/2))+Math.random()*30,e:"🌳",s:54+Math.random()*24})))}
 }
 window.addEventListener("resize",resize);
 
