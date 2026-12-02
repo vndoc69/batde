@@ -26,6 +26,7 @@ background:radial-gradient(ellipse 130% 38% at 50% 108%,#6fbf68 0 60%,transparen
 .cloud{position:absolute;left:0;font-size:clamp(3rem,9vw,6rem);opacity:.92;animation:drift 70s linear infinite;pointer-events:none}
 @keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
 .board{z-index:1}
+.hasbg .cloud{display:none}
 .board{position:relative;width:min(720px,100%);background:radial-gradient(circle at 20% 8%,rgba(255,255,255,.07),transparent 45%),var(--board);border:10px solid #b98a54;border-radius:14px;
 box-shadow:0 0 0 3px #8d6738,0 18px 40px rgba(0,0,0,.45);padding:clamp(18px,4vw,34px)}
 h1{margin:0 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.25);font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
@@ -542,8 +543,9 @@ function drawGoat(g,now){
 }
 function draw(now){
   cx.clearRect(0,0,W,H);
+  const bg=game==="farm"?(BG.farm||BG.meadow):BG.meadow;if(bg)cover(bg);
   cx.textAlign="center";cx.textBaseline="middle";cx.globalAlpha=.8;
-  decor.forEach(d=>{cx.font=d.s+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";cx.fillText(d.e,d.x,d.y)});cx.globalAlpha=1;
+  if(!bg)decor.forEach(d=>{cx.font=d.s+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";cx.fillText(d.e,d.x,d.y)});cx.globalAlpha=1;
   const items=goats.map(g=>({y:g.y,f:()=>drawGoat(g,now)}));
   items.push({y:T.y,f:()=>drawTeacher(now)});
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
@@ -560,6 +562,14 @@ function loop(now){
 /* ---------- Đua vịt ---------- */
 let game="goat",duck=null,NOW=0;
 const EMO="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+const BG={};
+function cover(im){const r=Math.max(W/im.width,H/im.height);cx.drawImage(im,(W-im.width*r)/2,(H-im.height*r)/2,im.width*r,im.height*r)}
+/* Ảnh nền thiết kế bằng Canva: đặt trong docs/assets/bg-<tên>.jpg. Thiếu ảnh thì tự dùng nền vẽ bằng code */
+["meadow","farm","river","home"].forEach(k=>{
+  const im=new Image();
+  im.onload=()=>{BG[k]=im;if(k==="home"){const el=$("#setup");el.style.backgroundImage="linear-gradient(rgba(12,32,22,.18),rgba(12,32,22,.05)),url(assets/bg-home.jpg)";el.style.backgroundSize="cover";el.style.backgroundPosition="center";el.classList.add("hasbg")}};
+  im.src="assets/bg-"+k+".jpg";
+});
 const ANIMALS={all:["🦆","🐔","🐖","🐄","🐑","🐐","🐇","🐴"],poultry:["🦆","🐔"],big:["🐖","🐄","🐑","🐴"]};
 const SAYS=["Ơ, ai vừa chạy qua đó?","Tớ nghe tiếng kêu rồi nhé!","Đứng yên nào, các bạn thú!","Mùi cỏ thơm quá...","Sắp tóm được rồi!"];
 function pickAnimal(){const a=ANIMALS[st.herd]||ANIMALS.all;return a[Math.floor(Math.random()*a.length)]}
@@ -611,11 +621,11 @@ function updateDuck(dt,now){
 }
 function drawDuck(now){
   cx.clearRect(0,0,W,H);
-  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#62c9f2");g.addColorStop(1,"#2b9ad6");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  if(BG.river)cover(BG.river);else{const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#62c9f2");g.addColorStop(1,"#2b9ad6");cx.fillStyle=g;cx.fillRect(0,0,W,H)}
   const L=duck,n=Math.max(1,L.ducks.length),top=76,bot=H-96,lh=(bot-top)/n,x0=clamp(W*.13,90,170),x1=W-clamp(W*.07,50,80);
   cx.strokeStyle="rgba(255,255,255,.2)";cx.lineWidth=2;
-  for(let y=top;y<bot;y+=30){cx.beginPath();for(let x=0;x<=W;x+=20){const yy=y+Math.sin(x/38+now/600+y)*3;x?cx.lineTo(x,yy):cx.moveTo(x,yy)}cx.stroke()}
-  cx.fillStyle="#6fbf68";cx.fillRect(0,0,W,top-10);cx.fillRect(0,bot+10,W,H-bot);
+  if(!BG.river)for(let y=top;y<bot;y+=30){cx.beginPath();for(let x=0;x<=W;x+=20){const yy=y+Math.sin(x/38+now/600+y)*3;x?cx.lineTo(x,yy):cx.moveTo(x,yy)}cx.stroke()}
+  if(!BG.river){cx.fillStyle="#6fbf68";cx.fillRect(0,0,W,top-10);cx.fillRect(0,bot+10,W,H-bot)}
   cx.fillStyle="#fff";cx.fillRect(x0,top-10,3,bot-top+20);
   for(let y=top-10,k=0;y<bot+10;y+=10,k++){cx.fillStyle=k%2?"#111":"#fff";cx.fillRect(x1,y,10,10);cx.fillStyle=k%2?"#fff":"#111";cx.fillRect(x1+10,y,10,10)}
   cx.strokeStyle="rgba(255,255,255,.16)";cx.lineWidth=1;
