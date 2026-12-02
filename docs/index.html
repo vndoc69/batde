@@ -6,9 +6,12 @@
 <title>Bịt mắt bắt dê – Gọi tên ngẫu nhiên</title>
 <meta name="description" content="Trò chơi gọi tên ngẫu nhiên trong lớp học: thầy cô bịt mắt đuổi bắt dê, bắt được bạn nào bạn đó lên bảng.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--board:#24352c;--board2:#1b2a22;--chalk:#f5f2e6;--sun:#ffc93c;--red:#e4572e;--grass:#6fbf68;--grass2:#5aae55;--ink:#1d2a22;
---font:ui-rounded,"Nunito","Baloo 2","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+--font:"Baloo 2",ui-rounded,"Nunito","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font-family:var(--font);color:var(--chalk);background:var(--board2);overflow-x:hidden;
@@ -20,9 +23,9 @@ button,textarea,select{font:inherit}
 /* Màn hình nhập danh sách: bảng đen */
 #setup{min-height:100%;display:grid;place-items:center;padding:20px;
 background:radial-gradient(ellipse at 30% 0,#2d4439 0,var(--board2) 70%)}
-.board{width:min(720px,100%);background:var(--board);border:10px solid #b98a54;border-radius:14px;
+.board{position:relative;width:min(720px,100%);background:radial-gradient(circle at 20% 8%,rgba(255,255,255,.07),transparent 45%),var(--board);border:10px solid #b98a54;border-radius:14px;
 box-shadow:0 0 0 3px #8d6738,0 18px 40px rgba(0,0,0,.45);padding:clamp(18px,4vw,34px)}
-h1{margin:0 0 4px;font-size:clamp(2rem,6vw,3.2rem);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+h1{margin:0 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.25);font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
 .sub{margin:0 0 18px;color:#cfd8c9;max-width:60ch;line-height:1.5}
 label.t{display:block;font-weight:800;margin-bottom:6px}
 textarea{width:100%;min-height:210px;resize:vertical;border:2px dashed #7f9a88;border-radius:10px;background:#1c2b23;
@@ -43,13 +46,15 @@ background:#3b5546;color:var(--chalk);transition:transform .12s}
 
 /* Màn hình chơi: sân cỏ */
 #game{position:fixed;inset:0;background:
-repeating-linear-gradient(90deg,var(--grass) 0 70px,var(--grass2) 70px 140px);}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.25) 0,rgba(255,255,255,0) 60%),
+radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(20,60,30,.38) 100%),
+repeating-linear-gradient(90deg,#86cf74 0 80px,#7bc76b 80px 160px);}
+#cv{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .bar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;justify-content:space-between;
 padding:calc(10px + env(safe-area-inset-top,0)) 12px 10px;pointer-events:none}
 .bar>*{pointer-events:auto}
 .pill{background:rgba(27,42,34,.88);color:var(--chalk);border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
-.dock{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0));display:flex;justify-content:center;gap:10px;padding:0 12px}
+.dock{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0));display:flex;justify-content:center;gap:10px;padding:0 12px;pointer-events:none}.dock>*{pointer-events:auto}#catch{font-size:1.15rem;animation:nudge 1.6s ease-in-out infinite}#catch:disabled{visibility:hidden}@keyframes nudge{50%{transform:translateY(-6px)}}
 #ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,32,26,.62);padding:18px;text-align:center}
 .card{background:var(--board);border:8px solid #b98a54;border-radius:16px;padding:clamp(18px,4vw,34px);max-width:min(780px,100%);
 box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
@@ -57,8 +62,9 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
 .names{display:flex;flex-direction:column;gap:6px;margin:10px 0 18px}
 .names b{font-size:clamp(2rem,8vw,4.8rem);line-height:1.05;font-weight:900;overflow-wrap:anywhere}
 .names.many b{font-size:clamp(1.6rem,6vw,3.2rem)}
+.party{font-size:clamp(2.5rem,8vw,4rem);line-height:1}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.card{animation:none}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.btn{transition:none}#catch{animation:none}}
 </style>
 </head>
 <body>
@@ -96,9 +102,10 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
     <span class="pill" id="left">Còn lại: 0</span>
     <button class="pill" id="fs" aria-label="Toàn màn hình">⛶ Toàn màn hình</button>
   </div>
-  <div class="dock"><button class="btn red" id="catch">🙈 Bịt mắt, bắt dê!</button></div>
+  <div class="dock"><button class="btn red" id="catch">🙈 Chạm vào sân để bắt dê!</button></div>
   <div id="ov" hidden>
     <div class="card">
+      <div class="party" aria-hidden="true">🎉</div>
       <p class="lead" id="lead">Bắt được rồi! Mời lên bảng</p>
       <div class="names" id="rn"></div>
       <div class="btns" style="justify-content:center">
@@ -181,7 +188,7 @@ function chime(){
 
 /* ---------- Sân chơi ---------- */
 const cv=$("#cv"),cx=cv.getContext("2d");
-let W=0,H=0,G=40,S=70,goats=[],T={x:0,y:0,h:0,base:160,r:35},confetti=[],ch=null,mode="idle",last=0,running=false;
+let W=0,H=0,G=40,S=70,decor=[],lastW=0,goats=[],T={x:0,y:0,h:0,base:160,r:35},confetti=[],ch=null,mode="idle",last=0,running=false;
 
 function resize(){
   const d=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
@@ -189,6 +196,7 @@ function resize(){
   const n=Math.max(1,goats.length||pool().length);
   G=clamp(Math.sqrt(W*H/(n*15)),26,64);S=clamp(G*1.7,54,96);
   T.r=S*.55;T.base=W*.15;
+  if(W!==lastW||!decor.length){lastW=W;decor=Array.from({length:Math.round(W*H/22000)},()=>({x:Math.random()*W,y:Math.random()*H,e:["🌼","🌷","🌿","🍀","🌸"][Math.floor(Math.random()*5)],s:12+Math.random()*10}))}
 }
 window.addEventListener("resize",resize);
 
@@ -201,7 +209,7 @@ function buildGoats(){
   const names=pool(),sh=shortNames(names);
   resize();
   goats=names.map((n,i)=>({name:n,short:sh[i],x:lerp(G,W-G,Math.random()),y:lerp(G*2.4,H-G*2,Math.random()),
-    ang:Math.random()*6.283,spd:G*(1.8+Math.random()*.9),face:1,ph:Math.random()*9,caught:false,slow:1,tgt:false}));
+    ang:Math.random()*6.283,spd:G*(1.8+Math.random()*.9),face:1,ph:Math.random()*9,hue:Math.floor(Math.random()*360),caught:false,slow:1,tgt:false}));
   resize();
   T.x=W/2;T.y=H/2;T.h=0;
   $("#left").textContent="Còn lại: "+names.length;
@@ -263,6 +271,7 @@ function finishRound(){
   ch.done=true;
 }
 $("#catch").onclick=startRound;
+cv.addEventListener("click",()=>{if(mode==="idle"&&goats.length&&$("#ov").hidden)startRound()});
 $("#again").onclick=()=>{buildGoats();mode="idle";ch=null;$("#catch").disabled=goats.length===0;$("#ov").hidden=true;
   if(goats.length===0)toast()};
 $("#closeov").onclick=()=>{$("#ov").hidden=true;buildGoats();mode="idle";ch=null;$("#catch").disabled=goats.length===0};
@@ -317,6 +326,7 @@ function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.re
 function drawTeacher(now){
   const s=S,sw=Math.sin(now/110)*(mode==="chase"?.55:.15);
   cx.save();cx.translate(T.x,T.y);
+  if(mode==="chase"){cx.fillStyle="rgba(255,255,255,.2)";cx.beginPath();cx.arc(0,s*.2,s*.95+Math.sin(now/200)*3,0,6.283);cx.fill()}
   cx.fillStyle="rgba(0,0,0,.2)";cx.beginPath();cx.ellipse(0,s*.62,s*.5,s*.14,0,0,6.283);cx.fill();
   cx.lineCap="round";cx.strokeStyle="#2f6fb5";cx.lineWidth=s*.2;
   [-1,1].forEach(k=>{cx.beginPath();cx.moveTo(k*s*.32,s*.05);cx.lineTo(k*s*.85,-s*.2+k*sw*s*.4);cx.stroke();
@@ -328,12 +338,16 @@ function drawTeacher(now){
   cx.beginPath();cx.moveTo(s*.38,-s*.28);cx.lineTo(s*.58,-s*.4);cx.lineTo(s*.55,-s*.14);cx.closePath();cx.fill();
   cx.fillStyle="#7a3d2a";cx.beginPath();cx.arc(0,-s*.1,s*.06,0,6.283);cx.fill();
   cx.restore();
-  label("Thầy/Cô",T.x,T.y+s*.72,"#ffc93c");
+  if(mode==="chase"){
+    cx.font="800 "+Math.round(s*.4)+"px "+getComputedStyle(document.body).fontFamily;cx.textAlign="center";cx.textBaseline="middle";
+    cx.fillStyle="#fff";cx.strokeStyle="#1d2a22";cx.lineWidth=4;
+    [[-.5,0],[.55,2]].forEach(([dx,q])=>{const y=T.y-s*.95-Math.abs(Math.sin(now/260+q))*s*.18;cx.strokeText("?",T.x+dx*s,y);cx.fillText("?",T.x+dx*s,y)});
+  }
 }
 function label(txt,x,y,bg,big){
   const fs=Math.max(11,G*(big?.46:.34));cx.font="800 "+fs+"px "+getComputedStyle(document.body).fontFamily;
   const w=cx.measureText(txt).width+fs*.9,h=fs*1.45;
-  cx.fillStyle=bg||"rgba(255,255,255,.9)";rr(x-w/2,y-h/2,w,h,h/2);cx.fill();
+  cx.save();cx.shadowColor="rgba(0,0,0,.25)";cx.shadowBlur=6;cx.shadowOffsetY=2;cx.fillStyle=bg||"rgba(255,255,255,.94)";rr(x-w/2,y-h/2,w,h,h/2);cx.fill();cx.restore();
   cx.fillStyle="#1d2a22";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(txt,x,y+fs*.04);
 }
 function drawGoat(g,now){
@@ -341,6 +355,7 @@ function drawGoat(g,now){
   let sc=1;if(g.caught){const t=(now-ch.t1)/1000;sc=1+.35*Math.sin(Math.min(t,.5)*Math.PI)+.15}
   cx.save();cx.translate(g.x,g.y-hop);
   cx.fillStyle="rgba(0,0,0,.18)";cx.beginPath();cx.ellipse(0,G*.5+hop,G*.4*sc,G*.1,0,0,6.283);cx.fill();
+  cx.fillStyle="hsla("+g.hue+",75%,88%,.92)";cx.beginPath();cx.arc(0,0,G*.62*sc,0,6.283);cx.fill();cx.lineWidth=3;cx.strokeStyle="#fff";cx.stroke();
   if(g.caught){cx.strokeStyle="#ffc93c";cx.lineWidth=5;cx.beginPath();cx.arc(0,0,G*.8*sc,0,6.283);cx.stroke()}
   cx.scale(-g.face*sc,sc);
   cx.font=Math.round(G*1.05)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
@@ -350,6 +365,8 @@ function drawGoat(g,now){
 }
 function draw(now){
   cx.clearRect(0,0,W,H);
+  cx.textAlign="center";cx.textBaseline="middle";cx.globalAlpha=.8;
+  decor.forEach(d=>{cx.font=d.s+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";cx.fillText(d.e,d.x,d.y)});cx.globalAlpha=1;
   const items=goats.map(g=>({y:g.y,f:()=>drawGoat(g,now)}));
   items.push({y:T.y,f:()=>drawTeacher(now)});
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
