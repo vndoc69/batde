@@ -66,6 +66,20 @@ button.chip{border:0;cursor:pointer;font-family:inherit}
 .chip.off{background:#4a5b51!important;color:#9fb0a5;text-decoration:line-through}
 .q{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 16px;margin:0 0 16px;text-align:left}
 .q small{color:var(--sun);font-weight:800}.q p{margin:4px 0 10px;font-size:clamp(1.1rem,3vw,1.7rem);line-height:1.35}
+.board{width:min(1080px,100%);padding:clamp(16px,2.5vw,26px)}
+h1{font-size:clamp(1.8rem,4.5vw,2.7rem)}
+.sub{margin-bottom:14px}
+.cols{display:grid;grid-template-columns:1fr;gap:14px 22px;margin-bottom:12px}
+.listbox,.opts,.games{min-width:0}
+.listbox,.opts{background:rgba(255,255,255,.045);border-radius:14px;padding:12px 14px}
+.games{grid-template-columns:1fr;margin:0;gap:8px}
+.gcard{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:8px 12px}
+.gcard .gi{grid-row:1/3;font-size:1.7rem}.gcard small{grid-column:2;font-size:.85rem}
+.listbox .drop{padding:8px 12px;margin-bottom:10px}.listbox .drop span{font-size:.88rem;min-width:150px}
+#names{min-height:130px}
+.chips{max-height:140px;overflow:auto}
+.opts .row{margin:0 0 8px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"g l" "o l"}.games{grid-area:g}.listbox{grid-area:l}.opts{grid-area:o}}
 .err{color:#ffb4a0;min-height:1.3em;margin:8px 0 0;font-weight:700}
 
 /* Màn hình chơi: sân cỏ */
@@ -98,11 +112,13 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
   <section class="board">
     <h1>🎲 Gọi tên vui</h1>
     <p class="sub">Chọn trò chơi, nhập danh sách lớp, điểm danh bạn vắng rồi để may mắn chọn bạn lên bảng.</p>
+    <div class="cols">
     <div class="games" role="radiogroup" aria-label="Chọn trò chơi">
       <label class="gcard"><input type="radio" name="game" value="goat"><span class="gi">🐐</span><b>Bịt mắt bắt dê</b><small>Thầy cô bịt mắt đuổi bắt, bắt được bạn nào bạn đó lên bảng.</small></label>
       <label class="gcard"><input type="radio" name="game" value="farm"><span class="gi">🌾</span><b>Nông trại rượt bắt</b><small>Gà, vịt, heo, bò… mang tên các bạn chạy tán loạn, bạn nhỏ bịt mắt cầm vợt rượt theo.</small></label>
       <label class="gcard"><input type="radio" name="game" value="duck"><span class="gi">🦆</span><b>Đua vịt</b><small>Mỗi bạn một chú vịt bơi trên kênh, vịt nào chạm đích trước được gọi.</small></label>
     </div>
+    <div class="listbox">
     <div class="drop" id="drop">
       <button class="btn" id="pick" type="button">📂 Chọn file danh sách</button>
       <span>Hỗ trợ .txt, .csv, .xlsx. Hoặc kéo file thả vào đây, hoặc dán danh sách từ Excel, Word, Zalo vào ô bên dưới.</span>
@@ -120,6 +136,8 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
     <div class="chips" id="chips" aria-label="Điểm danh"></div>
     <button class="btn" id="allin" type="button" style="padding:6px 12px;font-size:.9rem">Cả lớp có mặt</button>
     <p class="note" id="note" role="status"></p>
+    </div>
+    <div class="opts">
     <div class="row">
       <label id="optGoat">Bắt mỗi lượt
         <select id="per"><option value="1">1 bạn</option><option value="2">2 bạn</option><option value="3">3 bạn</option><option value="5">5 bạn</option></select>
@@ -140,6 +158,8 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
     <details class="qs"><summary>❓ Gắn bộ câu hỏi (không bắt buộc)</summary>
       <textarea id="ques" placeholder="Mỗi dòng một câu hỏi. Bạn được gọi sẽ trả lời ngay một câu ngẫu nhiên." spellcheck="false"></textarea>
     </details>
+    </div>
+    </div>
     <p class="meta" id="called" hidden></p>
     <div class="btns">
       <button class="btn go" id="start">Vào sân chơi</button>
@@ -493,6 +513,7 @@ function update(dt,now){
 /* ---------- Vẽ ---------- */
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
 function drawTeacher(now){
+  if(SPR.kid){drawKid(now);return}
   const s=S,sw=Math.sin(now/110)*(mode==="chase"?.55:.15);
   cx.save();cx.translate(T.x,T.y);
   if(mode==="chase"){cx.fillStyle="rgba(255,255,255,.2)";cx.beginPath();cx.arc(0,s*.2,s*.95+Math.sin(now/200)*3,0,6.283);cx.fill()}
@@ -530,11 +551,13 @@ function drawGoat(g,now){
   let sc=1;if(g.caught){const t=(now-ch.t1)/1000;sc=1+.35*Math.sin(Math.min(t,.5)*Math.PI)+.15}
   cx.save();cx.translate(g.x,g.y-hop);
   cx.fillStyle="rgba(0,0,0,.18)";cx.beginPath();cx.ellipse(0,G*.5+hop,G*.4*sc,G*.1,0,0,6.283);cx.fill();
-  cx.fillStyle="hsla("+g.hue+",75%,88%,.92)";cx.beginPath();cx.arc(0,0,G*.62*sc,0,6.283);cx.fill();cx.lineWidth=3;cx.strokeStyle="#fff";cx.stroke();
+  const spk=SPR[KEYS[g.emo||"🐐"]];
+  if(!spk){cx.fillStyle="hsla("+g.hue+",75%,88%,.92)";cx.beginPath();cx.arc(0,0,G*.62*sc,0,6.283);cx.fill();cx.lineWidth=3;cx.strokeStyle="#fff";cx.stroke()}
   if(g.caught){cx.strokeStyle="#ffc93c";cx.lineWidth=5;cx.beginPath();cx.arc(0,0,G*.8*sc,0,6.283);cx.stroke()}
   cx.scale(-g.face*sc,sc);
+  if(spk){cx.scale(-1,1);drawSprite({c:spk.c},G*1.45)}else{
   cx.font=Math.round(G*1.05)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-  cx.textAlign="center";cx.textBaseline="middle";cx.fillText(g.emo||"🐐",0,0);
+  cx.textAlign="center";cx.textBaseline="middle";cx.fillText(g.emo||"🐐",0,0)}
   cx.restore();
   const fx=g.fx&&NOW<g.fx.until?g.fx.k:"";
   if(fx==="bush"){cx.font=Math.round(G*1.5)+"px "+EMO;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("🌿",g.x,g.y)}
@@ -570,9 +593,51 @@ function cover(im){const r=Math.max(W/im.width,H/im.height);cx.drawImage(im,(W-i
   im.onload=()=>{BG[k]=im;if(k==="home"){const el=$("#setup");el.style.backgroundImage="linear-gradient(rgba(12,32,22,.18),rgba(12,32,22,.05)),url(assets/bg-home.jpg)";el.style.backgroundSize="cover";el.style.backgroundPosition="center";el.classList.add("hasbg")}};
   im.src="assets/bg-"+k+".jpg";
 });
+const SPR={},KEYS={"🦆":"duck","🐔":"chicken","🐖":"pig","🐄":"cow","🐑":"sheep","🐐":"goat","🐇":"rabbit","🐴":"horse"};
+function drawSprite(sp,size){const r=size/Math.max(sp.c.width,sp.c.height),w=sp.c.width*r,h=sp.c.height*r;cx.drawImage(sp.c,-w/2,-h/2,w,h)}
+/* Tách nền trắng: tô loang từ viền ảnh, dừng ở nét viền của nhân vật, rồi cắt sát nhân vật */
+function whiteKey(im){
+  const sc=Math.min(1,360/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+  const d=x.getImageData(0,0,w,h),a=d.data,seen=new Uint8Array(w*h),st=[];
+  const add=q=>{if(!seen[q]&&a[q*4]>226&&a[q*4+1]>226&&a[q*4+2]>226){seen[q]=1;st.push(q)}};
+  for(let i=0;i<w;i++){add(i);add((h-1)*w+i)}
+  for(let j=0;j<h;j++){add(j*w);add(j*w+w-1)}
+  while(st.length){const q=st.pop(),px=q%w;a[q*4+3]=0;if(px>0)add(q-1);if(px<w-1)add(q+1);if(q>=w)add(q-w);if(q<w*(h-1))add(q+w)}
+  for(let q=0;q<w*h;q++){
+    if(a[q*4+3]===0)continue;const px=q%w;
+    if((px>0&&!a[(q-1)*4+3])||(px<w-1&&!a[(q+1)*4+3])||(q>=w&&!a[(q-w)*4+3])||(q<w*(h-1)&&!a[(q+w)*4+3])){
+      if(a[q*4]>190&&a[q*4+1]>190&&a[q*4+2]>190)a[q*4+3]=70}
+  }
+  let x0=w,y0=h,x1=0,y1=0;
+  for(let q=0;q<w*h;q++)if(a[q*4+3]>0){const px=q%w,py=(q-px)/w;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+  if(x1<=x0||y1<=y0)throw new Error("empty");
+  x.putImageData(d,0,0);
+  const o=document.createElement("canvas");o.width=x1-x0+1;o.height=y1-y0+1;
+  o.getContext("2d").drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+  return o;
+}
+/* Nhân vật thiết kế bằng Canva: docs/assets/ch-<tên>.png. Thiếu ảnh nào thì dùng biểu tượng emoji cho nhân vật đó */
+["duck","chicken","pig","cow","sheep","goat","rabbit","horse","kid"].forEach(k=>{
+  const im=new Image();im.onload=()=>{try{SPR[k]={c:whiteKey(im)}}catch(e){}};im.src="assets/ch-"+k+".png";
+});
+function drawKid(now){
+  const s=S;cx.save();cx.translate(T.x,T.y);
+  if(mode==="chase"){cx.fillStyle="rgba(255,255,255,.2)";cx.beginPath();cx.arc(0,s*.2,s*.95+Math.sin(now/200)*3,0,6.283);cx.fill()}
+  cx.fillStyle="rgba(0,0,0,.2)";cx.beginPath();cx.ellipse(0,s*.78,s*.5,s*.14,0,0,6.283);cx.fill();
+  cx.rotate(Math.sin(now/130)*(mode==="chase"?.1:.03));if(Math.cos(T.h)<0)cx.scale(-1,1);
+  drawSprite(SPR.kid,s*1.8);cx.restore();
+  cx.textAlign="center";cx.textBaseline="middle";
+  if(T.stun>0){cx.font=Math.round(s*.4)+"px "+EMO;cx.fillText("💫",T.x,T.y-s*.95)}
+  if(mode==="chase"){
+    cx.font="800 "+Math.round(s*.4)+"px "+getComputedStyle(document.body).fontFamily;cx.fillStyle="#fff";cx.strokeStyle="#1d2a22";cx.lineWidth=4;
+    [[-.5,0],[.55,2]].forEach(([dx,q])=>{const y=T.y-s*1.05-Math.abs(Math.sin(now/260+q))*s*.18;cx.strokeText("?",T.x+dx*s,y);cx.fillText("?",T.x+dx*s,y)});
+  }
+}
 const ANIMALS={all:["🦆","🐔","🐖","🐄","🐑","🐐","🐇","🐴"],poultry:["🦆","🐔"],big:["🐖","🐄","🐑","🐴"]};
 const SAYS=["Ơ, ai vừa chạy qua đó?","Tớ nghe tiếng kêu rồi nhé!","Đứng yên nào, các bạn thú!","Mùi cỏ thơm quá...","Sắp tóm được rồi!"];
-function pickAnimal(){const a=ANIMALS[st.herd]||ANIMALS.all;return a[Math.floor(Math.random()*a.length)]}
+function pickAnimal(){let a=ANIMALS[st.herd]||ANIMALS.all;const w=a.filter(e=>SPR[KEYS[e]]);if(w.length>=2&&w.length<a.length)a=w;return a[Math.floor(Math.random()*a.length)]}
 function farmEvent(now){
   const evs=st.events||[];
   if(!evs.length||Math.random()<.3){T.say=SAYS[rnd(SAYS.length)];T.sayUntil=now+1800;return}
@@ -633,8 +698,8 @@ function drawDuck(now){
   const sz=clamp(lh*.95,18,56),fs=clamp(lh*.55,10,20),fam=getComputedStyle(document.body).fontFamily,done=L.phase==="done"||L.phase==="over";
   L.ducks.forEach((d,i)=>{
     const win=done&&i===L.wi,x=x0+(x1-x0)*d.p,y=top+lh*(i+.5)+Math.sin(now/180+i)*lh*.06;
-    cx.save();cx.globalAlpha=done&&!win?.55:1;cx.translate(x,y);cx.scale(-1,1);
-    cx.font=Math.round(sz)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("🦆",0,0);cx.restore();
+    cx.save();cx.globalAlpha=done&&!win?.55:1;cx.translate(x,y);if(SPR.duck)drawSprite(SPR.duck,sz*1.3);else{cx.scale(-1,1);
+    cx.font=Math.round(sz)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("🦆",0,0)}cx.restore();
     cx.font="800 "+fs+"px "+fam;const w=cx.measureText(d.short).width+fs*.8,h=fs*1.4,lx=Math.max(w/2+2,x-sz*.55-w/2);
     cx.save();cx.globalAlpha=done&&!win?.55:1;cx.fillStyle=win?"#ffc93c":"rgba(255,255,255,.92)";rr(lx-w/2,y-h/2,w,h,h/2);cx.fill();
     cx.fillStyle="#1d2a22";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(d.short,lx,y+fs*.04);cx.restore();
