@@ -52,7 +52,7 @@ background:#3b5546;color:var(--chalk);transition:transform .12s}
 .chip{padding:4px 11px;border-radius:999px;font-weight:700;font-size:.92rem;color:var(--ink)}
 .chip.more{background:transparent;color:#cfd8c9;border:1px dashed #7f9a88}
 .note{color:var(--sun);font-weight:700;min-height:1.3em;margin:6px 0 0}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:0 0 14px}
 .gcard{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:3px solid #587063;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.04);transition:transform .12s,border-color .12s}
 .gcard:hover{transform:translateY(-2px)}
 .gcard input{position:absolute;opacity:0;inset:0;cursor:pointer}
@@ -99,6 +99,7 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
     <p class="sub">Chọn trò chơi, nhập danh sách lớp, điểm danh bạn vắng rồi để may mắn chọn bạn lên bảng.</p>
     <div class="games" role="radiogroup" aria-label="Chọn trò chơi">
       <label class="gcard"><input type="radio" name="game" value="goat"><span class="gi">🐐</span><b>Bịt mắt bắt dê</b><small>Thầy cô bịt mắt đuổi bắt, bắt được bạn nào bạn đó lên bảng.</small></label>
+      <label class="gcard"><input type="radio" name="game" value="farm"><span class="gi">🌾</span><b>Nông trại rượt bắt</b><small>Gà, vịt, heo, bò… mang tên các bạn chạy tán loạn, bạn nhỏ bịt mắt cầm vợt rượt theo.</small></label>
       <label class="gcard"><input type="radio" name="game" value="duck"><span class="gi">🦆</span><b>Đua vịt</b><small>Mỗi bạn một chú vịt bơi trên kênh, vịt nào chạm đích trước được gọi.</small></label>
     </div>
     <div class="drop" id="drop">
@@ -125,6 +126,15 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
       <label id="optDuck" hidden>Số vịt tối đa mỗi lượt <select id="maxd"><option value="0">Cả lớp</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
       <label><input type="checkbox" id="norepeat"> Không gọi lại bạn đã được gọi</label>
       <label><input type="checkbox" id="sound"> Bật âm thanh</label>
+    </div>
+    <div class="row" id="optFarm" hidden>
+      <label>Đàn thú <select id="herd"><option value="all">Đủ 8 loài</option><option value="poultry">Gà và vịt</option><option value="big">Heo, bò, cừu, ngựa</option></select></label>
+      <span class="meta">Sự cố:</span>
+      <label><input type="checkbox" class="evk" value="bush"> Núp bụi</label>
+      <label><input type="checkbox" class="evk" value="trip"> Vấp ngã</label>
+      <label><input type="checkbox" class="evk" value="bump"> Đâm sầm</label>
+      <label><input type="checkbox" class="evk" value="scare"> Giật mình</label>
+      <label><input type="checkbox" class="evk" value="sleep"> Ngủ gật</label>
     </div>
     <details class="qs"><summary>❓ Gắn bộ câu hỏi (không bắt buộc)</summary>
       <textarea id="ques" placeholder="Mỗi dòng một câu hỏi. Bạn được gọi sẽ trả lời ngay một câu ngẫu nhiên." spellcheck="false"></textarea>
@@ -168,7 +178,7 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
 "use strict";
 const $=s=>document.querySelector(s);
 const KEY="batde:v1";
-const st={names:[],called:[],per:1,noRepeat:true,sound:false,absent:[],game:"goat",maxd:0,questions:"",classes:[]};
+const st={names:[],called:[],per:1,noRepeat:true,sound:false,absent:[],game:"goat",maxd:0,questions:"",classes:[],herd:"all",events:["bush","trip","bump","scare","sleep"]};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
@@ -298,7 +308,7 @@ $("#savecls").onclick=()=>{
   save();fillCls(i);note("Đã lưu lớp “"+name+"” ("+names.length+" bạn) trên trình duyệt này.")};
 $("#delcls").onclick=()=>{const i=$("#cls").value;if(i===""||!confirm("Xóa lớp “"+st.classes[+i].n+"”?"))return;st.classes.splice(+i,1);save();fillCls();note("Đã xóa lớp.")};
 document.querySelectorAll("input[name=game]").forEach(r=>r.addEventListener("change",syncOpts));
-function syncOpts(){const d=document.querySelector("input[name=game]:checked").value==="duck";$("#optGoat").hidden=d;$("#optDuck").hidden=!d}
+function syncOpts(){const v=document.querySelector("input[name=game]:checked").value;$("#optGoat").hidden=v==="duck";$("#optDuck").hidden=v!=="duck";$("#optFarm").hidden=v!=="farm"}
 let qBag=[];
 function qList(){return st.questions.split(/\n+/).map(x=>x.replace(/^\s*\d+\s*[.)\-:]\s*/,"").trim()).filter(Boolean)}
 function showQ(){const l=qList(),b=$("#q");if(!l.length){b.hidden=true;return}if(!qBag.length)qBag=shuffle(l.map((_,i)=>i));$("#qt").textContent=l[qBag.pop()];b.hidden=false}
@@ -314,7 +324,7 @@ $("#start").onclick=()=>{
   if(names.length<2){$("#err").textContent="Hãy nhập ít nhất 2 tên, mỗi tên một dòng.";return}
   $("#err").textContent="";
   st.names=names;st.per=+$("#per").value;st.noRepeat=$("#norepeat").checked;st.sound=$("#sound").checked;
-  st.game=document.querySelector("input[name=game]:checked").value;st.maxd=+$("#maxd").value;st.questions=$("#ques").value;qBag=[];
+  st.game=document.querySelector("input[name=game]:checked").value;st.maxd=+$("#maxd").value;st.herd=$("#herd").value;st.events=[...document.querySelectorAll(".evk:checked")].map(x=>x.value);st.questions=$("#ques").value;qBag=[];
   st.absent=st.absent.filter(x=>names.includes(x));
   if(names.filter(x=>!st.absent.includes(x)).length<2){$("#err").textContent="Cần ít nhất 2 bạn có mặt.";return}
   save();enterGame();
@@ -363,15 +373,15 @@ function buildGoats(){
   const names=pool(),sh=shortNames(names);
   resize();
   goats=names.map((n,i)=>({name:n,short:sh[i],x:lerp(G,W-G,Math.random()),y:lerp(G*2.4,H-G*2,Math.random()),
-    ang:Math.random()*6.283,spd:G*(1.8+Math.random()*.9),face:1,ph:Math.random()*9,hue:Math.floor(Math.random()*360),caught:false,slow:1,tgt:false}));
+    ang:Math.random()*6.283,spd:G*(1.8+Math.random()*.9),face:1,emo:game==="farm"?pickAnimal():"🐐",fx:null,ph:Math.random()*9,hue:Math.floor(Math.random()*360),caught:false,slow:1,tgt:false}));
   resize();
-  T.x=W/2;T.y=H/2;T.h=0;
+  T.x=W/2;T.y=H/2;T.h=0;T.stun=0;T.say="";T.sayUntil=0;
   $("#left").textContent="Còn lại: "+names.length;
 }
 function enterGame(){
   $("#setup").hidden=true;$("#game").hidden=false;
   mode="idle";ch=null;confetti=[];$("#ov").hidden=true;
-  game=st.game||"goat";$("#catch").textContent=game==="duck"?"🦆 Chạm vào sân để đua vịt!":"🙈 Chạm vào sân để bắt dê!";
+  game=st.game||"goat";$("#catch").textContent=game==="duck"?"🦆 Chạm vào sân để đua vịt!":game==="farm"?"🌾 Chạm vào sân để rượt bắt!":"🙈 Chạm vào sân để bắt dê!";
   resize();rebuild();
   $("#catch").disabled=empty();
   if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}
@@ -446,7 +456,7 @@ function stepGoat(g,dt,e){
   g.ang+=(Math.random()-.5)*5*dt;
   const dx=g.x-T.x,dy=g.y-T.y,d=Math.hypot(dx,dy);
   if(!g.caught&&d<T.r*2.6&&!(g.tgt&&e>.45)){g.ang+=angDiff(Math.atan2(dy,dx),g.ang)*Math.min(1,dt*3.5)}
-  const sp=g.spd*g.slow;
+  const fx=g.fx&&NOW<g.fx.until?g.fx.k:"",sp=fx==="sleep"?0:g.spd*g.slow*(fx==="scare"?1.9:1);
   g.x+=Math.cos(g.ang)*sp*dt;g.y+=Math.sin(g.ang)*sp*dt;
   const mx=G*.7,top=G*2.2,bot=H-G*1.4;
   if(g.x<mx){g.x=mx;g.ang=Math.PI-g.ang}else if(g.x>W-mx){g.x=W-mx;g.ang=Math.PI-g.ang}
@@ -454,16 +464,18 @@ function stepGoat(g,dt,e){
   const c=Math.cos(g.ang);if(Math.abs(c)>.2)g.face=c>0?1:-1;
 }
 function update(dt,now){
-  let e=0;
+  NOW=now;let e=0;
   if(mode==="chase"&&ch){
     const el=(now-ch.t0)/1000,s=clamp((el-1.2)/(ch.D-1.2),0,1);e=s*s*(3-2*s);
+    if(T.stun>0){T.stun-=dt;ch.t0+=dt*1000}
+    if(game==="farm"&&e<.7&&now>(ch.nextEv||0)){ch.nextEv=now+1300+Math.random()*1500;farmEvent(now)}
     const tg=ch.cur;
     tg.slow=1-.75*e;
     const wx=W/2+Math.cos(el*1.1+ch.ph)*W*.32,wy=H/2+Math.sin(el*1.7+ch.ph)*H*.3;
     const px=lerp(wx,tg.x,e),py=lerp(wy,tg.y,e);
     const des=Math.atan2(py-T.y,px-T.x);
     T.h+=angDiff(des,T.h)*Math.min(1,dt*(2+3*e))+Math.sin(el*5)*.9*(1-e)*dt;
-    const sp=T.base*(.7+.9*e);
+    const sp=T.base*(.7+.9*e)*(T.stun>0?0:1);
     T.x=clamp(T.x+Math.cos(T.h)*sp*dt,T.r,W-T.r);T.y=clamp(T.y+Math.sin(T.h)*sp*dt,T.r*1.6,H-T.r);
     const d=Math.hypot(tg.x-T.x,tg.y-T.y);
     if((d<T.r+G*.35&&e>.6)||el>ch.D+3){T.x=lerp(T.x,tg.x,.7);T.y=lerp(T.y,tg.y,.7);onCaught()}
@@ -493,6 +505,12 @@ function drawTeacher(now){
   cx.fillStyle="#e4572e";rr(-s*.4,-s*.36,s*.8,s*.17,s*.05);cx.fill();
   cx.beginPath();cx.moveTo(s*.38,-s*.28);cx.lineTo(s*.58,-s*.4);cx.lineTo(s*.55,-s*.14);cx.closePath();cx.fill();
   cx.fillStyle="#7a3d2a";cx.beginPath();cx.arc(0,-s*.1,s*.06,0,6.283);cx.fill();
+  if(game==="farm"){
+    const ex=Math.cos(T.h)*s*1.1,ey=Math.sin(T.h)*s*.85;
+    cx.strokeStyle="#8a5a2b";cx.lineWidth=s*.07;cx.beginPath();cx.moveTo(0,s*.2);cx.lineTo(ex,ey);cx.stroke();
+    cx.fillStyle="rgba(255,255,255,.4)";cx.strokeStyle="#fff";cx.lineWidth=3;cx.beginPath();cx.arc(ex*1.12,ey*1.12,s*.3,0,6.283);cx.fill();cx.stroke();
+    if(T.stun>0){cx.font=Math.round(s*.4)+"px "+EMO;cx.textAlign="center";cx.fillText("💫",0,-s*.8)}
+  }
   cx.restore();
   if(mode==="chase"){
     cx.font="800 "+Math.round(s*.4)+"px "+getComputedStyle(document.body).fontFamily;cx.textAlign="center";cx.textBaseline="middle";
@@ -515,9 +533,12 @@ function drawGoat(g,now){
   if(g.caught){cx.strokeStyle="#ffc93c";cx.lineWidth=5;cx.beginPath();cx.arc(0,0,G*.8*sc,0,6.283);cx.stroke()}
   cx.scale(-g.face*sc,sc);
   cx.font=Math.round(G*1.05)+"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-  cx.textAlign="center";cx.textBaseline="middle";cx.fillText("🐐",0,0);
+  cx.textAlign="center";cx.textBaseline="middle";cx.fillText(g.emo||"🐐",0,0);
   cx.restore();
-  label(g.short,g.x,g.y+G*.78,g.caught?"#ffc93c":null,g.caught);
+  const fx=g.fx&&NOW<g.fx.until?g.fx.k:"";
+  if(fx==="bush"){cx.font=Math.round(G*1.5)+"px "+EMO;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("🌿",g.x,g.y)}
+  else label(g.short,g.x,g.y+G*.78,g.caught?"#ffc93c":null,g.caught);
+  if(fx==="sleep"||fx==="scare"){cx.font=Math.round(G*.6)+"px "+EMO;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(fx==="sleep"?"💤":"❗",g.x+G*.45,g.y-G*.75)}
 }
 function draw(now){
   cx.clearRect(0,0,W,H);
@@ -526,6 +547,7 @@ function draw(now){
   const items=goats.map(g=>({y:g.y,f:()=>drawGoat(g,now)}));
   items.push({y:T.y,f:()=>drawTeacher(now)});
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
+  if(game==="farm"&&T.say&&NOW<T.sayUntil)label(T.say,clamp(T.x,W*.2,W*.8),Math.max(G*3,T.y-S*1.4),"#fff",true);
   confetti.forEach(p=>{cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=clamp(p.life,0,1);cx.fillStyle=p.c;cx.fillRect(-5,-3,10,6);cx.restore()});
 }
 function loop(now){
@@ -536,7 +558,20 @@ function loop(now){
 }
 
 /* ---------- Đua vịt ---------- */
-let game="goat",duck=null;
+let game="goat",duck=null,NOW=0;
+const EMO="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+const ANIMALS={all:["🦆","🐔","🐖","🐄","🐑","🐐","🐇","🐴"],poultry:["🦆","🐔"],big:["🐖","🐄","🐑","🐴"]};
+const SAYS=["Ơ, ai vừa chạy qua đó?","Tớ nghe tiếng kêu rồi nhé!","Đứng yên nào, các bạn thú!","Mùi cỏ thơm quá...","Sắp tóm được rồi!"];
+function pickAnimal(){const a=ANIMALS[st.herd]||ANIMALS.all;return a[Math.floor(Math.random()*a.length)]}
+function farmEvent(now){
+  const evs=st.events||[];
+  if(!evs.length||Math.random()<.3){T.say=SAYS[rnd(SAYS.length)];T.sayUntil=now+1800;return}
+  const k=evs[rnd(evs.length)],others=goats.filter(g=>!g.caught&&!g.tgt);
+  if((k==="bush"||k==="sleep")&&others.length){others[rnd(others.length)].fx={k,until:now+(k==="bush"?2400:3400)}}
+  else if(k==="scare"){goats.forEach(g=>{if(!g.caught&&!g.tgt&&Math.hypot(g.x-T.x,g.y-T.y)<W*.28)g.fx={k,until:now+1000}});T.say="Ôi giật cả mình!";T.sayUntil=now+1200}
+  else if(k==="trip"){T.stun=.9;T.say="Á! Vấp rồi!";T.sayUntil=now+1200}
+  else if(k==="bump"){T.stun=.8;T.say="Bùm! Đâm sầm!";T.sayUntil=now+1200;burst(T.x,T.y-S*.4,14)}
+}
 function empty(){return game==="duck"?!(duck&&duck.ducks.length):!goats.length}
 function rebuild(){game==="duck"?buildDucks():buildGoats()}
 function beep(f,d){
@@ -608,7 +643,8 @@ $("#per").value=String(st.per);
 $("#norepeat").checked=st.noRepeat;
 $("#sound").checked=st.sound;
 $("#ques").value=st.questions;$("#maxd").value=String(st.maxd||0);
-document.querySelector("input[name=game][value="+(st.game==="duck"?"duck":"goat")+"]").checked=true;syncOpts();fillCls();
+$("#herd").value=st.herd||"all";document.querySelectorAll(".evk").forEach(x=>x.checked=(st.events||[]).includes(x.value));
+document.querySelector("input[name=game][value="+(["duck","farm"].includes(st.game)?st.game:"goat")+"]").checked=true;syncOpts();fillCls();
 refresh();
 })();
 </script>
