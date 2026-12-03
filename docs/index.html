@@ -150,6 +150,40 @@ h1{font-size:clamp(1.8rem,4.5vw,2.7rem)}
 #rot.gone{display:none!important}
 @media (max-width:700px) and (orientation:portrait){#rot{display:flex}}
 @keyframes rotfade{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* ===== Thiết kế lại v4: tinh gọn trang nhập ===== */
+#setup .board{width:min(980px,100%);padding:clamp(14px,2.2vw,24px)}
+#setup .top{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:14px}
+#setup h1{font-size:clamp(1.7rem,4vw,2.3rem);margin:0;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#setup .sub{margin:0;font-size:.98rem;max-width:none;text-wrap:balance}
+#setup .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:none;gap:16px 20px;margin-bottom:10px}
+#setup .left{display:flex;flex-direction:column;gap:10px;min-width:0}
+#setup .listbox{grid-area:auto;padding:10px 12px}
+#setup .games{grid-area:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+#setup .gcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;text-align:center;border-width:2px}
+#setup .gcard .gi{grid-row:auto;width:58px;height:58px;border-radius:16px}
+#setup .gcard b{font-size:.88rem;line-height:1.2;text-wrap:balance}
+#setup .gdesc{margin:0 2px;min-height:2.7em;color:#cfd8c9;font-size:.92rem;line-height:1.35;text-wrap:balance}
+#setup label{white-space:nowrap}#setup label.t{white-space:normal}
+#setup .opts{padding:10px 12px}
+#setup .opts .row{gap:8px 16px;margin:0 0 8px}
+#setup .opts details.qs{margin:0}
+#setup .drop{margin:0 0 8px;padding:6px 10px;gap:10px;flex-wrap:nowrap}
+#setup .drop span{font-size:.85rem;min-width:0;flex:1}
+#setup .drop .btn{padding:6px 12px;font-size:.9rem;white-space:nowrap}
+#setup .crow{display:flex;gap:8px;margin:0 0 8px;align-items:center}
+#setup .crow select{flex:1;min-width:0}
+#setup .crow .btn{padding:7px 12px;font-size:.88rem;white-space:nowrap}
+#setup #names{height:150px;min-height:150px}
+.mline{display:flex;align-items:center;gap:10px;margin:8px 0 6px;color:#cfd8c9;font-size:.92rem}.mline .sp{flex:1}
+.lnk{background:none;border:0;color:var(--sun);font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;padding:2px 4px;text-decoration:underline;text-underline-offset:3px}
+.tiny{margin:4px 0 0;color:#aebdb2;font-size:.82rem}
+#setup .chips{max-height:104px;gap:5px;margin:0 0 4px}
+#setup .chip{font-size:.82rem;padding:3px 9px}
+#setup .foot{display:flex;align-items:center;gap:12px;margin-top:6px}
+#setup #start{flex:1;width:auto;font-size:1.2rem;padding:13px 20px}
+#setup .tiny.c{text-align:center;margin-top:8px}
+@media(max-width:899px){#setup .cols{grid-template-columns:1fr}}
+@media(max-width:600px){#setup .gcard .gi{width:46px;height:46px}#setup .gcard b{font-size:.78rem}#setup .drop span{display:none}}
 .err{color:#ffb4a0;min-height:1.3em;margin:8px 0 0;font-weight:700}
 
 /* Màn hình chơi: sân cỏ */
@@ -180,75 +214,67 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
 <main id="setup">
   <span class="cloud" style="top:5%" aria-hidden="true">☁️</span><span class="cloud" style="top:21%;font-size:4rem;animation-duration:100s;animation-delay:-55s" aria-hidden="true">☁️</span>
   <section class="board">
-    <h1>🎲 Gọi tên vui</h1>
-    <p class="sub">Chọn trò chơi, nhập danh sách lớp, điểm danh bạn vắng rồi để may mắn chọn bạn lên bảng.</p>
+    <header class="top"><h1>🎲 Gọi tên vui</h1><p class="sub">Chọn trò, nạp lớp, để may&nbsp;mắn chọn bạn lên&nbsp;bảng.</p></header>
     <div class="cols">
-    <div class="games" role="radiogroup" aria-label="Chọn trò chơi">
-      <label class="gcard"><input type="radio" name="game" value="goat"><span class="gi">🐐</span><b>Bịt mắt bắt dê</b><small>Thầy cô bịt mắt đuổi bắt, bắt được bạn nào bạn đó lên bảng.</small></label>
-      <label class="gcard"><input type="radio" name="game" value="farm"><span class="gi">🌾</span><b>Nông trại rượt bắt</b><small>Gà, vịt, heo, bò… mang tên các bạn chạy tán loạn, bạn nhỏ bịt mắt cầm vợt rượt theo.</small></label>
-      <label class="gcard"><input type="radio" name="game" value="egg"><span class="gi">🥚</span><b>Bắn trứng khủng long</b><small>Mỗi quả trứng nở ra một chữ, ai thiếu chữ đó bị gạch tên, đến khi còn một bạn.</small></label>
-      <label class="gcard"><input type="radio" name="game" value="fire"><span class="gi">🎆</span><b>Pháo hoa gọi tên</b><small>Bầu trời đêm rực sáng, chùm pháo cuối nở thành tên bạn được gọi.</small></label>
-      <label class="gcard"><input type="radio" name="game" value="cards"><span class="gi">🃏</span><b>Lật thẻ bí mật</b><small>Các đội lần lượt lật thẻ: câu hỏi, quà, thử thách hay xu may rủi. Nhiều xu nhất thắng.</small></label>
-      <label class="gcard"><input type="radio" name="game" value="duck"><span class="gi">🦆</span><b>Đua vịt</b><small>Mỗi bạn một chú vịt bơi trên kênh, vịt nào chạm đích trước được gọi.</small></label>
-    </div>
-    <div class="listbox">
-    <div class="drop" id="drop">
-      <button class="btn" id="pick" type="button">📂 Chọn file danh sách</button>
-      <span>Hỗ trợ .txt, .csv, .xlsx. Hoặc kéo file thả vào đây, hoặc dán danh sách từ Excel, Word, Zalo vào ô bên dưới.</span>
-      <input type="file" id="file" accept=".txt,.csv,.tsv,.xlsx,.xls" hidden>
-    </div>
-    <div class="row" style="margin-top:0">
-      <label>Lớp đã lưu <select id="cls"></select></label>
-      <button class="btn ghost" id="savecls" type="button">💾 Lưu thành lớp</button>
-      <button class="btn ghost" id="delcls" type="button">Xóa lớp</button>
-    </div>
-    <label class="t" for="names">Danh sách học sinh (mỗi dòng một tên)</label>
-    <textarea id="names" placeholder="Nguyễn Văn An&#10;Trần Thị Bình&#10;Lê Minh Châu" spellcheck="false"></textarea>
-    <p class="meta" id="count">0 học sinh</p>
-    <p class="meta">Điểm danh: bấm vào tên bạn vắng mặt để đánh dấu, bấm lần nữa để bỏ.</p>
-    <div class="chips" id="chips" aria-label="Điểm danh"></div>
-    <button class="btn" id="allin" type="button" style="padding:6px 12px;font-size:.9rem">Cả lớp có mặt</button>
-    <p class="note" id="note" role="status"></p>
-    </div>
-    <div class="opts">
-    <div class="row">
-      <label id="optGoat">Bắt mỗi lượt
-        <select id="per"><option value="1">1 bạn</option><option value="2">2 bạn</option><option value="3">3 bạn</option><option value="5">5 bạn</option></select>
-      </label>
-      <label id="optDuck" hidden>Số vịt tối đa mỗi lượt <select id="maxd"><option value="0">Cả lớp</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
-      <label><input type="checkbox" id="norepeat"> Không gọi lại bạn đã được gọi</label>
-      <label><input type="checkbox" id="sound"> Bật âm thanh</label>
-    </div>
-    <div id="optCards" hidden>
-      <div class="row"><label>Số đội <select id="nteam"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-      <label>Số thẻ <select id="ncard"><option>12</option><option>16</option><option>20</option><option>24</option></select></label></div>
-      <label class="t" for="rewards">Phần thưởng của Quản trò (mỗi dòng một phần)</label><textarea id="rewards" style="min-height:64px"></textarea>
-      <label class="t" for="chals">Thử thách vui</label><textarea id="chals" style="min-height:64px"></textarea>
-      <p class="meta">Câu hỏi lấy từ “Bộ câu hỏi” bên dưới. Trò này chơi theo đội nên không cần danh sách lớp.</p>
-    </div>
-    <div class="row" id="optFarm" hidden>
-      <label>Đàn thú <select id="herd"><option value="all">Đủ 8 loài</option><option value="poultry">Gà và vịt</option><option value="big">Heo, bò, cừu, ngựa</option></select></label>
-      <span class="meta">Sự cố:</span>
-      <label><input type="checkbox" class="evk" value="bush"> Núp bụi</label>
-      <label><input type="checkbox" class="evk" value="trip"> Vấp ngã</label>
-      <label><input type="checkbox" class="evk" value="bump"> Đâm sầm</label>
-      <label><input type="checkbox" class="evk" value="scare"> Giật mình</label>
-      <label><input type="checkbox" class="evk" value="sleep"> Ngủ gật</label>
-    </div>
-    <details class="qs"><summary>❓ Gắn bộ câu hỏi (không bắt buộc)</summary>
-      <textarea id="ques" placeholder="Mỗi dòng một câu hỏi. Bạn được gọi sẽ trả lời ngay một câu ngẫu nhiên." spellcheck="false"></textarea>
-    </details>
-    </div>
-    </div>
-    <p class="meta" id="called" hidden></p>
-    <div class="btns">
-      <button class="btn go" id="start">Vào sân chơi</button>
-      <button class="btn ghost" id="sample">Dùng danh sách mẫu</button>
-      <button class="btn ghost" id="clear">Xóa danh sách</button>
-      <button class="btn ghost" id="reset" hidden>Đặt lại người đã gọi</button>
+      <div class="left">
+        <div class="games" role="radiogroup" aria-label="Chọn trò chơi">
+          <label class="gcard" data-d="Bịt mắt đuổi bắt dê: bắt được ai thì người đó lên bảng."><input type="radio" name="game" value="goat"><span class="gi">🐐</span><b>Bịt mắt bắt dê</b></label>
+          <label class="gcard" data-d="Thú nông trại mang tên các bạn chạy tán loạn, bạn nhỏ bịt mắt cầm vợt rượt theo."><input type="radio" name="game" value="farm"><span class="gi">🌾</span><b>Nông trại rượt bắt</b></label>
+          <label class="gcard" data-d="Mỗi quả trứng nở một chữ, ai thiếu chữ bị gạch tên cho đến khi còn một bạn."><input type="radio" name="game" value="egg"><span class="gi">🥚</span><b>Bắn trứng khủng long</b></label>
+          <label class="gcard" data-d="Pháo hoa rực sáng, chùm cuối nở thành tên bạn được gọi."><input type="radio" name="game" value="fire"><span class="gi">🎆</span><b>Pháo hoa gọi tên</b></label>
+          <label class="gcard" data-d="Các đội lật thẻ: câu hỏi, quà, thử thách hay xu may rủi. Nhiều xu nhất thắng."><input type="radio" name="game" value="cards"><span class="gi">🃏</span><b>Lật thẻ bí mật</b></label>
+          <label class="gcard" data-d="Mỗi bạn một chú vịt, vịt nào về đích trước được gọi."><input type="radio" name="game" value="duck"><span class="gi">🦆</span><b>Đua vịt</b></label>
+        </div>
+        <p class="gdesc" id="gdesc"></p>
+        <div class="opts">
+          <div class="row">
+            <label id="optGoat">Bắt mỗi lượt <select id="per"><option value="1">1 bạn</option><option value="2">2 bạn</option><option value="3">3 bạn</option><option value="5">5 bạn</option></select></label>
+            <label id="optDuck" hidden>Số vịt tối đa <select id="maxd"><option value="0">Cả lớp</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
+            <label title="Không gọi lại bạn đã được gọi"><input type="checkbox" id="norepeat"> Không gọi lại bạn đã gọi</label>
+            <label><input type="checkbox" id="sound"> Âm thanh</label>
+          </div>
+          <div id="optCards" hidden>
+            <div class="row"><label>Số đội <select id="nteam"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+            <label>Số thẻ <select id="ncard"><option>12</option><option>16</option><option>20</option><option>24</option></select></label></div>
+            <label class="t" for="rewards">Phần thưởng của Quản trò (mỗi dòng một phần)</label><textarea id="rewards" style="min-height:60px"></textarea>
+            <label class="t" for="chals">Thử thách vui</label><textarea id="chals" style="min-height:60px"></textarea>
+            <p class="tiny">Câu hỏi lấy từ “Bộ câu hỏi” bên dưới.</p>
+          </div>
+          <div class="row" id="optFarm" hidden>
+            <label>Đàn thú <select id="herd"><option value="all">Đủ 8 loài</option><option value="poultry">Gà và vịt</option><option value="big">Heo, bò, cừu, ngựa</option></select></label>
+            <span class="meta">Sự cố:</span>
+            <label><input type="checkbox" class="evk" value="bush"> Núp bụi</label>
+            <label><input type="checkbox" class="evk" value="trip"> Vấp ngã</label>
+            <label><input type="checkbox" class="evk" value="bump"> Đâm sầm</label>
+            <label><input type="checkbox" class="evk" value="scare"> Giật mình</label>
+            <label><input type="checkbox" class="evk" value="sleep"> Ngủ gật</label>
+          </div>
+          <details class="qs"><summary>❓ Bộ câu hỏi (tùy chọn)</summary>
+            <textarea id="ques" placeholder="Mỗi dòng một câu hỏi" spellcheck="false"></textarea>
+          </details>
+        </div>
+      </div>
+      <div class="listbox">
+        <div class="drop" id="drop">
+          <button class="btn ghost" id="pick" type="button">📂 Nạp file</button>
+          <span>.txt .csv .xlsx, hoặc kéo thả, dán vào ô dưới</span>
+          <input type="file" id="file" accept=".txt,.csv,.tsv,.xlsx,.xls" hidden>
+        </div>
+        <div class="crow">
+          <select id="cls" aria-label="Lớp đã lưu"></select>
+          <button class="btn ghost" id="savecls" type="button" title="Lưu thành lớp">💾 Lưu lớp</button>
+          <button class="btn ghost" id="delcls" type="button" title="Xóa lớp đang chọn" aria-label="Xóa lớp">🗑</button>
+        </div>
+        <textarea id="names" aria-label="Danh sách học sinh, mỗi dòng một tên" placeholder="Mỗi dòng một tên&#10;Nguyễn Văn An&#10;Trần Thị Bình" spellcheck="false"></textarea>
+        <div class="mline"><span id="count">0 học sinh</span><span class="sp"></span><button class="lnk" id="sample" type="button">Dùng mẫu</button><button class="lnk" id="clear" type="button">Xóa hết</button></div>
+        <div class="chips" id="chips" aria-label="Điểm danh"></div>
+        <p class="tiny">Bấm tên để đánh dấu vắng · <button class="lnk" id="allin" type="button">Cả lớp có mặt</button></p>
+        <p class="note" id="note" role="status"></p>
+      </div>
     </div>
     <p class="err" id="err" role="alert"></p>
-    <p class="meta">Danh sách chỉ lưu trên máy của thầy cô, không gửi đi đâu cả.</p>
+    <div class="foot"><span class="meta" id="called" hidden></span><button class="lnk" id="reset" type="button" hidden>Đặt lại</button><button class="btn go" id="start">▶ Vào sân chơi</button></div>
+    <p class="tiny c">🔒 Danh sách chỉ lưu trên máy này</p>
   </section>
 </main>
 
@@ -322,7 +348,7 @@ function parse(txt){
 function pool(){return st.names.filter(n=>!st.absent.includes(n)&&!(st.noRepeat&&st.called.includes(n)))}
 function refresh(){
   const list=parse(ta.value),n=list.length,dup=n-new Set(list).size,ab=list.filter(x=>st.absent.includes(x)).length;
-  $("#count").textContent=n+" học sinh"+(ab?", vắng "+ab+", có mặt "+(n-ab):"")+(dup?" (có "+dup+" tên trùng, vẫn tính riêng từng bạn)":"");
+  $("#count").textContent=n+" học sinh"+(ab?" · vắng "+ab:"")+(dup?" · "+dup+" tên trùng":"");
   $("#chips").replaceChildren(...list.map((nm,i)=>{
     const e=document.createElement("button"),off=st.absent.includes(nm);
     e.type="button";e.className="chip"+(off?" off":"");e.textContent=nm;e.setAttribute("aria-pressed",off);
@@ -403,7 +429,7 @@ ta.addEventListener("dragover",e=>e.preventDefault());
 ta.addEventListener("drop",e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();readFile(f)}});
 ta.addEventListener("paste",()=>setTimeout(()=>{if(/\t|,|;/.test(ta.value))ta.value=parse(ta.value).join("\n");refresh()},0));
 $("#allin").onclick=()=>{st.absent=[];save();refresh()};
-function fillCls(sel){const c=$("#cls");c.replaceChildren(new Option("— Chọn lớp đã lưu —",""),...st.classes.map((x,i)=>new Option(x.n+" ("+x.names.length+")",i)));if(sel!=null)c.value=sel}
+function fillCls(sel){const c=$("#cls");c.replaceChildren(new Option("Lớp đã lưu",""),...st.classes.map((x,i)=>new Option(x.n+" ("+x.names.length+")",i)));if(sel!=null)c.value=sel}
 $("#cls").onchange=e=>{const c=st.classes[+e.target.value];if(c){ta.value=c.names.join("\n");st.absent=[];save();refresh();note("Đã mở lớp “"+c.n+"”.")}};
 $("#savecls").onclick=()=>{
   const names=parse(ta.value);if(!names.length){note("Hãy nhập danh sách trước khi lưu.");return}
@@ -412,7 +438,7 @@ $("#savecls").onclick=()=>{
   save();fillCls(i);note("Đã lưu lớp “"+name+"” ("+names.length+" bạn) trên trình duyệt này.")};
 $("#delcls").onclick=()=>{const i=$("#cls").value;if(i===""||!confirm("Xóa lớp “"+st.classes[+i].n+"”?"))return;st.classes.splice(+i,1);save();fillCls();note("Đã xóa lớp.")};
 document.querySelectorAll("input[name=game]").forEach(r=>r.addEventListener("change",syncOpts));
-function syncOpts(){const v=document.querySelector("input[name=game]:checked").value;$("#optGoat").hidden=!(v==="goat"||v==="farm");$("#optDuck").hidden=v!=="duck";$("#optFarm").hidden=v!=="farm";$("#optCards").hidden=v!=="cards"}
+function syncOpts(){const v=document.querySelector("input[name=game]:checked").value;$("#optGoat").hidden=!(v==="goat"||v==="farm");$("#optDuck").hidden=v!=="duck";$("#optFarm").hidden=v!=="farm";$("#optCards").hidden=v!=="cards";$("#gdesc").textContent=document.querySelector("input[name=game]:checked").parentElement.dataset.d||""}
 let qBag=[];
 function qList(){return st.questions.split(/\n+/).map(x=>x.replace(/^\s*\d+\s*[.)\-:]\s*/,"").trim()).filter(Boolean)}
 function showQ(){const l=qList(),b=$("#q");if(!l.length){b.hidden=true;return}if(!qBag.length)qBag=shuffle(l.map((_,i)=>i));$("#qt").textContent=l[qBag.pop()];b.hidden=false}
