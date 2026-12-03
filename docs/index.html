@@ -145,6 +145,11 @@ h1{font-size:clamp(1.8rem,4.5vw,2.7rem)}
  .cgrid{--cols:4!important}
  .st-egg{padding-bottom:130px}
 }
+#rot{display:none;position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:4;background:rgba(255,201,60,.97);color:var(--ink);border-radius:999px;padding:6px 8px 6px 14px;font-weight:800;font-size:.85rem;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25);animation:rotfade 9s forwards}
+#rot button{border:0;background:rgba(0,0,0,.14);border-radius:50%;width:24px;height:24px;cursor:pointer;font:inherit;color:inherit}
+#rot.gone{display:none!important}
+@media (max-width:700px) and (orientation:portrait){#rot{display:flex}}
+@keyframes rotfade{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
 .err{color:#ffb4a0;min-height:1.3em;margin:8px 0 0;font-weight:700}
 
 /* Màn hình chơi: sân cỏ */
@@ -253,8 +258,10 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
   <div class="bar">
     <button class="pill" id="back">← Danh sách</button>
     <span class="pill" id="left">Còn lại: 0</span>
+    <button class="pill" id="snd" type="button" aria-label="Bật tắt âm thanh">🔊</button>
     <button class="pill" id="fs" aria-label="Toàn màn hình">⛶ Toàn màn hình</button>
   </div>
+  <div id="rot" role="status"><span>📱↻ Xoay ngang màn hình để chơi rộng hơn</span><button type="button" id="rotx" aria-label="Đóng">✕</button></div>
   <div class="dock"><button class="btn red" id="catch">🙈 Chạm vào sân để bắt dê!</button></div>
   <div id="ov" hidden>
     <div class="card">
@@ -275,7 +282,7 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
 "use strict";
 const $=s=>document.querySelector(s);
 const KEY="batde:v1";
-const st={names:[],called:[],per:1,noRepeat:true,sound:false,absent:[],game:"goat",maxd:0,questions:"",classes:[],teams:2,ncards:16,rewards:"Một bịch bánh\n+1 điểm bài kiểm tra\nĐược chọn chỗ ngồi tuần này",chals:"Hít đất 5 cái\nHát một bài\nNhảy một điệu 10 giây\nKể một chuyện cười",herd:"all",events:["bush","trip","bump","scare","sleep"]};
+const st={names:[],called:[],per:1,noRepeat:true,sound:true,absent:[],game:"goat",maxd:0,questions:"",classes:[],teams:2,ncards:16,rewards:"Một bịch bánh\n+1 điểm bài kiểm tra\nĐược chọn chỗ ngồi tuần này",chals:"Hít đất 5 cái\nHát một bài\nNhảy một điệu 10 giây\nKể một chuyện cười",herd:"all",events:["bush","trip","bump","scare","sleep"]};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
@@ -448,6 +455,45 @@ function chime(){
   });
 }
 
+/* ---------- Âm thanh tổng hợp (WebAudio) ---------- */
+function tone(o){
+  if(!st.sound)return;const a=audio();if(!a)return;
+  const t=a.currentTime+(o.at||0),os=a.createOscillator(),g=a.createGain();let out=os;
+  os.type=o.t||"sine";os.frequency.setValueAtTime(o.f[0],t);if(o.f[1])os.frequency.exponentialRampToValueAtTime(o.f[1],t+o.d);
+  if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.vib[0];lg.gain.value=o.vib[1];l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+o.d+.05)}
+  if(o.lp||o.bp){const f=a.createBiquadFilter();f.type=o.bp?"bandpass":"lowpass";f.frequency.value=o.bp?o.bp[0]:o.lp;if(o.bp)f.Q.value=o.bp[1];os.connect(f);out=f}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.2,t+Math.min(.03,o.d/3));g.gain.exponentialRampToValueAtTime(.0001,t+o.d);
+  out.connect(g);g.connect(a.destination);os.start(t);os.stop(t+o.d+.05);
+}
+function noise(o){
+  if(!st.sound)return;const a=audio();if(!a)return;
+  const t=a.currentTime+(o.at||0),n=Math.floor(a.sampleRate*o.d),buf=a.createBuffer(1,n,a.sampleRate),dt=buf.getChannelData(0);
+  for(let i=0;i<n;i++)dt[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;
+  f.type=o.hp?"highpass":"lowpass";f.frequency.setValueAtTime(o.hp||o.lp[0],t);if(o.lp&&o.lp[1])f.frequency.exponentialRampToValueAtTime(o.lp[1],t+o.d);
+  g.gain.setValueAtTime(o.v||.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+o.d);
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
+}
+const boom=()=>{noise({d:.65,v:.8,lp:[1800,120]});tone({f:[140,38],d:.55,v:.8});noise({d:.08,v:.5,hp:2500})};
+const hatch=()=>{noise({d:.06,v:.3,hp:3000});tone({f:[1500,2300],d:.09,v:.16,at:.06});tone({f:[1800,2600],d:.09,v:.16,at:.17})};
+const quack=(at=0)=>{tone({t:"sawtooth",f:[620,380],d:.16,v:.25,at,bp:[900,3]});tone({t:"sawtooth",f:[560,340],d:.14,v:.22,at:at+.19,bp:[900,3]})};
+const cluck=()=>[0,.12,.24,.42].forEach((x,i)=>tone({t:"square",f:i===3?[700,500]:[480+i*40,380],d:.09,v:.12,at:x,bp:[1200,2]}));
+const oink=()=>[0,.28].forEach(x=>tone({t:"sawtooth",f:[190,120],d:.2,v:.3,at:x,vib:[45,25],lp:900}));
+const moo=()=>tone({t:"sawtooth",f:[140,95],d:.9,v:.35,vib:[5,6],lp:700});
+const baa=hi=>tone({t:"sawtooth",f:hi?[560,420]:[430,300],d:.6,v:.22,vib:[hi?26:32,40],bp:[hi?1500:1100,1.2]});
+const squeak=()=>{tone({f:[1500,2200],d:.09,v:.18});tone({f:[1700,2500],d:.09,v:.18,at:.13})};
+const neigh=()=>{tone({t:"sawtooth",f:[520,980],d:.35,v:.25,vib:[18,35],bp:[1400,1.5]});tone({t:"sawtooth",f:[950,420],d:.5,v:.25,at:.34,vib:[16,30],bp:[1200,1.5]})};
+const SND={"🦆":()=>quack(),"🐔":cluck,"🐖":oink,"🐄":moo,"🐑":()=>baa(true),"🐐":()=>baa(false),"🐇":squeak,"🐴":neigh};
+const animalSound=e=>(SND[e]||SND["🐐"])();
+const whistle=()=>tone({f:[500,1800],d:.7,v:.1});
+const bang=()=>{noise({d:.5,v:.5,lp:[2500,150]});for(let i=0;i<8;i++)noise({d:.03,v:.18,hp:3500,at:.06+Math.random()*.5})};
+const flipSnd=()=>{noise({d:.08,v:.2,hp:2000});tone({t:"triangle",f:[300,500],d:.1,v:.1})};
+const coinSnd=()=>[0,.1].forEach((x,i)=>tone({f:[1568+i*400,1568+i*400],d:.25,v:.18,at:x}));
+const buzz=()=>tone({t:"sawtooth",f:[150,110],d:.35,v:.25,lp:600});
+const sndUpd=()=>{$("#snd").textContent=st.sound?"🔊":"🔇"};
+$("#snd").onclick=()=>{st.sound=!st.sound;$("#sound").checked=st.sound;save();sndUpd();if(st.sound){audio();beep(660,.1)}};
+$("#rotx").onclick=()=>$("#rot").classList.add("gone");
+
 /* ---------- Sân chơi ---------- */
 const cv=$("#cv"),cx=cv.getContext("2d");
 let W=0,H=0,G=40,S=70,decor=[],lastW=0,goats=[],T={x:0,y:0,h:0,base:160,r:35},confetti=[],ch=null,mode="idle",last=0,running=false;
@@ -479,7 +525,7 @@ function buildGoats(){
 function enterGame(){
   $("#setup").hidden=true;$("#game").hidden=false;
   mode="idle";ch=null;confetti=[];$("#ov").hidden=true;
-  game=st.game||"goat";$("#catch").textContent=(BTN[game]||BTN.goat);
+  game=st.game||"goat";sndUpd();$("#rot").classList.remove("gone");$("#catch").textContent=(BTN[game]||BTN.goat);
   {const dom=game==="egg"||game==="cards";cv.hidden=dom;$("#stage").hidden=!dom;$("#catch").hidden=game==="cards"}
   resize();rebuild();
   $("#catch").disabled=empty();
@@ -516,7 +562,7 @@ function nextChase(){
 }
 function onCaught(){
   const g=ch.cur;g.caught=true;ch.phase="caught";ch.t1=performance.now();mode="caught";
-  bleat();burst(g.x,g.y,36);
+  animalSound(g.emo);burst(g.x,g.y,36);
 }
 function removeCaught(){
   const g=ch.cur;ch.got.push(g.name);
@@ -725,8 +771,8 @@ function farmEvent(now){
   const k=evs[rnd(evs.length)],others=goats.filter(g=>!g.caught&&!g.tgt);
   if((k==="bush"||k==="sleep")&&others.length){others[rnd(others.length)].fx={k,until:now+(k==="bush"?2400:3400)}}
   else if(k==="scare"){goats.forEach(g=>{if(!g.caught&&!g.tgt&&Math.hypot(g.x-T.x,g.y-T.y)<W*.28)g.fx={k,until:now+1000}});T.say="Ôi giật cả mình!";T.sayUntil=now+1200}
-  else if(k==="trip"){T.stun=.9;T.say="Á! Vấp rồi!";T.sayUntil=now+1200}
-  else if(k==="bump"){T.stun=.8;T.say="Bùm! Đâm sầm!";T.sayUntil=now+1200;burst(T.x,T.y-S*.4,14)}
+  else if(k==="trip"){T.stun=.9;T.say="Á! Vấp rồi!";tone({t:"triangle",f:[500,120],d:.3,v:.2});T.sayUntil=now+1200}
+  else if(k==="bump"){T.stun=.8;T.say="Bùm! Đâm sầm!";T.sayUntil=now+1200;burst(T.x,T.y-S*.4,14);noise({d:.15,v:.4,lp:[600,100]})}
 }
 function empty(){if(game==="duck")return !(duck&&duck.ducks.length);if(game==="egg")return !(egg&&egg.names.length>1);if(game==="fire")return !(fire&&fire.names.length>1);if(game==="cards")return false;return !goats.length}
 function rebuild(){eggRun++;({duck:buildDucks,egg:buildEgg,fire:buildFire,cards:buildCards}[game]||buildGoats)()}
@@ -760,7 +806,7 @@ function updateDuck(dt,now){
   }
   if(L.phase==="race"||L.phase==="done"){
     L.ducks.forEach(d=>{const u=Math.min(1,el/d.T),p=u+d.A*4*u*(1-u)*Math.sin(d.w*el+d.ph);d.p=Math.max(d.p,Math.min(1,p));if(u>=1)d.fin=true});
-    if(L.phase==="race"&&L.ducks[L.wi].fin){L.phase="done";L.tEnd=now;chime();burst(W*.85,H*.5,70)}
+    if(L.phase==="race"&&L.ducks[L.wi].fin){L.phase="done";L.tEnd=now;chime();quack();quack(.45);burst(W*.85,H*.5,70)}
     if(L.phase==="done"&&now-L.tEnd>1600){L.phase="over";endDuck()}
   }
   confetti.forEach(p=>{p.vy+=700*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.life-=dt});confetti=confetti.filter(p=>p.life>0&&p.y<H+40);
@@ -824,7 +870,7 @@ function shootEgg(slot){
   return new Promise(ok=>{
     const c=$("#can").getBoundingClientRect(),t=slot.getBoundingClientRect(),e=mk("div","eball","🥚"),sx=c.left+c.width*.72-14,sy=c.top-4;
     e.style.left=sx+"px";e.style.top=sy+"px";$("#stage").append(e);
-    const dx=t.left+t.width/2-14-sx,dy=t.top+t.height/2-14-sy;beep(300,.1);
+    const dx=t.left+t.width/2-14-sx,dy=t.top+t.height/2-14-sy;boom();
     e.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${dx*.5}px,${dy*.5-140}px) rotate(200deg)`},{transform:`translate(${dx}px,${dy}px) rotate(420deg) scale(1.2)`}],{duration:850,easing:"ease-in-out"}).onfinish=()=>{e.remove();ok()};
   });
 }
@@ -837,7 +883,7 @@ async function startEgg(){
   for(let k=0;k<plan.length;k++){
     await sleep(500);if(run!==eggRun)return;
     await shootEgg(slots.children[k]);if(run!==eggRun)return;
-    const sl=slots.children[k];sl.textContent=plan[k].toUpperCase();sl.classList.add("hit");beep(660+k*90,.15);
+    const sl=slots.children[k];sl.textContent=plan[k].toUpperCase();sl.classList.add("hit");hatch();
     alive=alive.filter(i=>{const keep=nrm(names[i]).includes(plan[k]);if(!keep)egg.chips[i].classList.add("out");return keep});
     $("#left").textContent="Còn lại: "+alive.length;
     await sleep(900);if(run!==eggRun)return;
@@ -865,7 +911,7 @@ function explodeFire(sh){
   if(!sh.final){
     const n=70+Math.floor(Math.random()*50);
     for(let i=0;i<n;i++){const a=6.283*i/n,sp=80+Math.random()*180;fire.parts.push({x:sh.x,y:sh.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.3+Math.random()*.7,h:(sh.hue+Math.random()*40)%360})}
-    beep(120,.25);return;
+    bang();return;
   }
   const w=fire.name.split(/\s+/),ls=w.length>3?[w.slice(0,2).join(" "),w.slice(2).join(" ")]:[fire.name];
   const oc=document.createElement("canvas");oc.width=W;oc.height=H;const o=oc.getContext("2d",{willReadFrequently:true}),fam=getComputedStyle(document.body).fontFamily;
@@ -875,12 +921,12 @@ function explodeFire(sh){
   const d=o.getImageData(0,0,W,H).data,pts=[],step=Math.max(4,Math.round(fs/22));
   for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
   shuffle(pts).slice(0,1400).forEach(([tx,ty],i)=>{const a=Math.random()*6.283,sp=60+Math.random()*320;fire.parts.push({x:sh.x,y:sh.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,tx,ty,text:true,life:9,h:(tx/W*360+i)%360})});
-  fire.tFinal=performance.now();chime();
+  fire.tFinal=performance.now();bang();chime();
 }
 function updateFire(dt,now){
   const L=fire,t=(now-L.t0)/1000;
   if(L.phase==="show"){
-    while(L.q.length&&t>=L.q[0].t){const f=L.q.shift().final,x=f?W/2:W*(.2+Math.random()*.6);L.shells.push({x,sx:x,y:H*.92,ty:f?H*.4:H*(.16+Math.random()*.3),final:f,hue:Math.floor(Math.random()*360)});beep(220,.2)}
+    while(L.q.length&&t>=L.q[0].t){const f=L.q.shift().final,x=f?W/2:W*(.2+Math.random()*.6);L.shells.push({x,sx:x,y:H*.92,ty:f?H*.4:H*(.16+Math.random()*.3),final:f,hue:Math.floor(Math.random()*360)});whistle()}
     for(const s of L.shells){s.y-=H*1.05*dt;s.x=s.sx+Math.sin(s.y/35)*5;if(s.y<=s.ty){s.dead=true;explodeFire(s)}}
     L.shells=L.shells.filter(s=>!s.dead);
     if(L.tFinal&&now-L.tFinal>3800){L.phase="over";endFire()}
@@ -945,11 +991,11 @@ function openCard(i){
   const m=mk("div","cmodal"),box=mk("div","cm"),bt=mk("div","btns");bt.style.justifyContent="center";
   const btn=(txt,cls,fn)=>{const b=mk("button","btn "+cls,txt);b.type="button";b.onclick=()=>{m.remove();if(fn)fn();advanceCards()};bt.append(b)};
   let title,body=c.t;
-  if(c.k==="q"){title="❓ Câu hỏi";btn("✅ Đúng, +10 xu","go",()=>{T.coin+=10});btn("❌ Sai","",null)}
+  if(c.k==="q"){title="❓ Câu hỏi";btn("✅ Đúng, +10 xu","go",()=>{T.coin+=10;coinSnd()});btn("❌ Sai","",buzz)}
   else if(c.k==="r"){title="🎁 Phần thưởng";btn("Nhận thưởng","go",null)}
-  else if(c.k==="c"){title="🎯 Thử thách vui";btn("✅ Hoàn thành, +5 xu","go",()=>{T.coin+=5});btn("Bỏ qua","",null)}
-  else{title="🪙 Thẻ xu may rủi";body=coinFx(c.t);btn("OK","go",null)}
-  box.append(mk("h3",null,title+" · "+T.n),mk("p",null,body),bt);m.append(box);$("#stage").append(m);beep(520,.1);
+  else if(c.k==="c"){title="🎯 Thử thách vui";btn("✅ Hoàn thành, +5 xu","go",()=>{T.coin+=5;coinSnd()});btn("Bỏ qua","",null)}
+  else{title="🪙 Thẻ xu may rủi";body=coinFx(c.t);(["p10","p20","x2","extra","steal"].includes(c.t)?coinSnd:buzz)();btn("OK","go",null)}
+  box.append(mk("h3",null,title+" · "+T.n),mk("p",null,body),bt);m.append(box);$("#stage").append(m);flipSnd();
 }
 function advanceCards(){
   if(cd.cards.every(c=>c.open)){
