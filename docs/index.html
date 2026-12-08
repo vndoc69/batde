@@ -9,8 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://net-chu.vndoc.edu.vn/brand/v1/vndoc-brand.css">
-<script type="module" src="https://net-chu.vndoc.edu.vn/brand/v1/vndoc-brand.js"></script>
 <style>
 :root{--board:#24352c;--board2:#1b2a22;--chalk:#f5f2e6;--sun:#ffc93c;--red:#e4572e;--grass:#6fbf68;--grass2:#5aae55;--ink:#1d2a22;
 --font:"Baloo 2",ui-rounded,"Nunito","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
@@ -23,7 +21,7 @@ button,textarea,select{font:inherit}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 /* Màn hình nhập danh sách: bảng đen */
-#setup{position:relative;min-height:calc(100% - 52px);display:grid;place-items:center;padding:20px 20px 48px;overflow:hidden;
+#setup{position:relative;min-height:100%;display:grid;place-items:center;padding:20px 20px 48px;overflow:hidden;
 background:radial-gradient(ellipse 130% 38% at 50% 108%,#6fbf68 0 60%,transparent 61%),radial-gradient(ellipse 70% 28% at 12% 106%,#58ad52 0 60%,transparent 61%),linear-gradient(#8fd3ff,#e8f8ff 72%)}
 .cloud{position:absolute;left:0;font-size:clamp(3rem,9vw,6rem);opacity:.92;animation:drift 70s linear infinite;pointer-events:none}
 @keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
@@ -186,14 +184,48 @@ h1{font-size:clamp(1.8rem,4.5vw,2.7rem)}
 #setup .tiny.c{text-align:center;margin-top:8px}
 @media(max-width:899px){#setup .cols{grid-template-columns:1fr}}
 @media(max-width:600px){#setup .gcard .gi{width:46px;height:46px}#setup .gcard b{font-size:.78rem}#setup .drop span{display:none}}
+#setup input[type=text]{background:#1c2b23;color:var(--chalk);border:2px solid #7f9a88;border-radius:8px;padding:6px 10px;font:inherit;width:150px;min-width:0}
+#setup .cols.nolist{grid-template-columns:1fr}#setup .nolist .listbox{display:none}
+.gcard:has(input[value=tug]) .gi{--c1:#ff7a7a;--c2:#2e9d5b}
+.st-tug{background:linear-gradient(#0b1d3a,#16396b 55%,#dcecff 56%,#bcd8f5);gap:10px}
+.st-tug::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.85;background-image:radial-gradient(3px 3px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 70px,#fff,transparent),radial-gradient(3px 3px at 160px 20px,#fff,transparent),radial-gradient(2px 2px at 240px 110px,#fff,transparent);background-size:280px 160px;animation:snow 9s linear infinite}
+@keyframes snow{to{background-position:-60px 160px}}
+@media (prefers-reduced-motion:reduce){.st-tug::before{animation:none}}
+.st-tug>*{position:relative}
+.thd{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.tm{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:clamp(.95rem,2.2vw,1.5rem);padding:8px 14px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.tm-r{background:#e5484d;justify-self:start}.tm-b{background:#3b82f6;justify-self:end;flex-direction:row-reverse}
+.tm span{background:rgba(0,0,0,.25);border-radius:10px;padding:2px 12px;font-size:1.25em}
+.tmid{text-align:center;color:#fff;font-weight:800}
+.tbar{width:min(240px,26vw);height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin:6px auto 0}
+.tbar i{display:block;height:100%;width:100%;background:#ffd54a}
+.tq{text-align:center;color:#fff;font-weight:800;font-size:clamp(1.2rem,3.2vw,2.3rem);line-height:1.25;min-height:2.5em;display:grid;place-items:center;text-wrap:balance;text-shadow:0 2px 0 rgba(0,0,0,.3);padding:0 8px}
+.ttrack{height:clamp(130px,22vh,200px);flex:none}
+.tline{position:absolute;left:6%;right:6%;bottom:20%;height:6px;background:repeating-linear-gradient(90deg,#fff 0 14px,#c9d8ea 14px 28px);border-radius:4px}
+.tfin{position:absolute;bottom:20%;font-size:2rem}.f-r{left:2.5%}.f-b{right:2.5%}
+.tsl{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;font-size:clamp(1.8rem,5.5vw,3.4rem);transition:left .9s cubic-bezier(.3,1.3,.5,1);white-space:nowrap;line-height:1}
+.tsl .rd{filter:drop-shadow(0 0 8px #ff4d4d)}.tsl .bl{filter:drop-shadow(0 0 8px #4d8dff);transform:scaleX(-1)}
+.tsl .tsp{height:clamp(52px,8.5vw,96px);width:auto}.tsl .tsp.sli{height:clamp(70px,11.5vw,130px);margin:0 -4px}.tsl .tsp.rd{transform:scaleX(-1)}.tsl .tsp.bl{transform:none}
+.tsl .sl{position:relative;margin:0 -.2em}.tsl .sl b{position:absolute;left:22%;top:-38%;font-size:.7em}
+.tpanels{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tp{border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.tp-r{background:rgba(229,72,77,.25);border:3px solid #e5484d}.tp-b{background:rgba(59,130,246,.25);border:3px solid #3b82f6}
+.tpn{font-weight:800;color:#fff;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.to{flex:1;display:flex;align-items:center;gap:10px;border:0;border-radius:12px;background:#fff;color:#1d2a22;font:inherit;font-weight:800;font-size:clamp(.95rem,2vw,1.45rem);padding:6px 14px;cursor:pointer;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.to i{font-style:normal;background:#1d2a22;color:#fff;border-radius:8px;min-width:2em;text-align:center;padding:2px 6px}
+.to kbd{margin-left:auto;font:inherit;font-size:.7em;opacity:.55;border:1px solid currentColor;border-radius:5px;padding:0 6px}
+.to.bad{background:#f5b4b4;text-decoration:line-through;opacity:.7}.to.ok{background:#8be28b}.to:disabled{cursor:default}
+@media(max-width:700px){.tpanels{grid-template-columns:1fr}.tq{min-height:0}}
+#setup .gcard:has(input[value=tug]){grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;padding:8px 10px}
+#setup .gcard:has(input[value=tug]) .gi{width:46px;height:46px}
+#setup .gcard:has(input[value=tug]) b::after{content:"MỚI";margin-left:8px;background:#ffc93c;color:#1d2a22;border-radius:99px;padding:1px 8px;font-size:.7rem;vertical-align:middle}
 .err{color:#ffb4a0;min-height:1.3em;margin:8px 0 0;font-weight:700}
 
 /* Màn hình chơi: sân cỏ */
-#game{position:fixed;inset:52px 0 0;background:
+#game{position:fixed;inset:0;background:
 radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.25) 0,rgba(255,255,255,0) 60%),
 radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(20,60,30,.38) 100%),
 repeating-linear-gradient(90deg,#86cf74 0 80px,#7bc76b 80px 160px);}
-#game:fullscreen{inset:0}
 #cv{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .bar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;justify-content:space-between;
 padding:calc(10px + env(safe-area-inset-top,0)) 12px 10px;pointer-events:none}
@@ -213,7 +245,6 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
 </style>
 </head>
 <body>
-<vndoc-header product="Gọi tên học sinh" variant="immersive" home="/" main-target="setup" logo="https://net-chu.vndoc.edu.vn/vndoc-logo.png"></vndoc-header>
 
 <main id="setup">
   <span class="cloud" style="top:5%" aria-hidden="true">☁️</span><span class="cloud" style="top:21%;font-size:4rem;animation-duration:100s;animation-delay:-55s" aria-hidden="true">☁️</span>
@@ -228,13 +259,14 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
           <label class="gcard" data-d="Pháo hoa rực sáng, chùm cuối nở thành tên bạn được gọi."><input type="radio" name="game" value="fire"><span class="gi">🎆</span><b>Pháo hoa gọi tên</b></label>
           <label class="gcard" data-d="Các đội lật thẻ: câu hỏi, quà, thử thách hay xu may rủi. Nhiều xu nhất thắng."><input type="radio" name="game" value="cards"><span class="gi">🃏</span><b>Lật thẻ bí mật</b></label>
           <label class="gcard" data-d="Mỗi bạn một chú vịt, vịt nào về đích trước được gọi."><input type="radio" name="game" value="duck"><span class="gi">🦆</span><b>Đua vịt</b></label>
+          <label class="gcard" data-d="Hai đội Tuần Lộc thi kéo co bằng kiến thức: trả lời đúng thì xe quà của Ông già Noel được kéo về phía đội mình."><input type="radio" name="game" value="tug"><span class="gi">🎄</span><b>Kéo co Giáng sinh</b></label>
         </div>
         <p class="gdesc" id="gdesc"></p>
         <div class="opts">
           <div class="row">
             <label id="optGoat">Bắt mỗi lượt <select id="per"><option value="1">1 bạn</option><option value="2">2 bạn</option><option value="3">3 bạn</option><option value="5">5 bạn</option></select></label>
             <label id="optDuck" hidden>Số vịt tối đa <select id="maxd"><option value="0">Cả lớp</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></label>
-            <label title="Không gọi lại bạn đã được gọi"><input type="checkbox" id="norepeat"> Không gọi lại bạn đã gọi</label>
+            <label id="optNo" title="Không gọi lại bạn đã được gọi"><input type="checkbox" id="norepeat"> Không gọi lại bạn đã gọi</label>
             <label><input type="checkbox" id="sound"> Âm thanh</label>
           </div>
           <div id="optCards" hidden>
@@ -252,6 +284,14 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
             <label><input type="checkbox" class="evk" value="bump"> Đâm sầm</label>
             <label><input type="checkbox" class="evk" value="scare"> Giật mình</label>
             <label><input type="checkbox" class="evk" value="sleep"> Ngủ gật</label>
+          </div>
+          <div id="optTug" hidden>
+            <div class="row"><label>Đội 1 <input type="text" id="tn0" maxlength="24"></label><label>Đội 2 <input type="text" id="tn1" maxlength="24"></label></div>
+            <div class="row"><label>Thời gian mỗi câu <select id="tt"><option value="10">10 giây</option><option value="15">15 giây</option><option value="20">20 giây</option><option value="30">30 giây</option><option value="45">45 giây</option><option value="60">60 giây</option></select></label>
+            <label>Bước để thắng <select id="tw"><option>3</option><option>5</option><option>7</option><option>10</option></select></label></div>
+            <label class="t" for="tugq">Bộ đề trắc nghiệm: mỗi dòng “Câu hỏi | Đáp án đúng | Sai | Sai | Sai”</label>
+            <textarea id="tugq" style="min-height:120px" spellcheck="false"></textarea>
+            <p class="tiny"><button class="lnk" id="tugdef" type="button">Dùng bộ đề Giáng Sinh có sẵn</button> · Phím tắt: Q W E R (Đội 1), 1 2 3 4 (Đội 2)</p>
           </div>
           <details class="qs"><summary>❓ Bộ câu hỏi (tùy chọn)</summary>
             <textarea id="ques" placeholder="Mỗi dòng một câu hỏi" spellcheck="false"></textarea>
@@ -312,7 +352,7 @@ box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.4,.4,
 "use strict";
 const $=s=>document.querySelector(s);
 const KEY="batde:v1";
-const st={names:[],called:[],per:1,noRepeat:true,sound:true,absent:[],game:"goat",maxd:0,questions:"",classes:[],teams:2,ncards:16,rewards:"Một bịch bánh\n+1 điểm bài kiểm tra\nĐược chọn chỗ ngồi tuần này",chals:"Hít đất 5 cái\nHát một bài\nNhảy một điệu 10 giây\nKể một chuyện cười",herd:"all",events:["bush","trip","bump","scare","sleep"]};
+const st={names:[],called:[],per:1,noRepeat:true,sound:true,absent:[],game:"goat",maxd:0,questions:"",classes:[],tn0:"Tuần Lộc Đỏ",tn1:"Tuần Lộc Xanh",tt:15,tw:5,tugq:"",teams:2,ncards:16,rewards:"Một bịch bánh\n+1 điểm bài kiểm tra\nĐược chọn chỗ ngồi tuần này",chals:"Hít đất 5 cái\nHát một bài\nNhảy một điệu 10 giây\nKể một chuyện cười",herd:"all",events:["bush","trip","bump","scare","sleep"]};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
@@ -442,7 +482,7 @@ $("#savecls").onclick=()=>{
   save();fillCls(i);note("Đã lưu lớp “"+name+"” ("+names.length+" bạn) trên trình duyệt này.")};
 $("#delcls").onclick=()=>{const i=$("#cls").value;if(i===""||!confirm("Xóa lớp “"+st.classes[+i].n+"”?"))return;st.classes.splice(+i,1);save();fillCls();note("Đã xóa lớp.")};
 document.querySelectorAll("input[name=game]").forEach(r=>r.addEventListener("change",syncOpts));
-function syncOpts(){const v=document.querySelector("input[name=game]:checked").value;$("#optGoat").hidden=!(v==="goat"||v==="farm");$("#optDuck").hidden=v!=="duck";$("#optFarm").hidden=v!=="farm";$("#optCards").hidden=v!=="cards";$("#gdesc").textContent=document.querySelector("input[name=game]:checked").parentElement.dataset.d||""}
+function syncOpts(){const v=document.querySelector("input[name=game]:checked").value;$("#optGoat").hidden=!(v==="goat"||v==="farm");$("#optDuck").hidden=v!=="duck";$("#optFarm").hidden=v!=="farm";$("#optCards").hidden=v!=="cards";$("#optTug").hidden=v!=="tug";$("#optNo").hidden=v==="tug"||v==="cards";document.querySelector(".opts details.qs").hidden=v==="tug";document.querySelector(".cols").classList.toggle("nolist",v==="cards"||v==="tug");$("#gdesc").textContent=document.querySelector("input[name=game]:checked").parentElement.dataset.d||""}
 let qBag=[];
 function qList(){return st.questions.split(/\n+/).map(x=>x.replace(/^\s*\d+\s*[.)\-:]\s*/,"").trim()).filter(Boolean)}
 function showQ(){const l=qList(),b=$("#q");if(!l.length){b.hidden=true;return}if(!qBag.length)qBag=shuffle(l.map((_,i)=>i));$("#qt").textContent=l[qBag.pop()];b.hidden=false}
@@ -455,11 +495,11 @@ $("#clear").onclick=()=>{note("");ta.value="";st.names=[];st.called=[];save();re
 $("#reset").onclick=()=>{st.called=[];save();refresh()};
 $("#start").onclick=()=>{
   const names=parse(ta.value);
-  const needNames=document.querySelector("input[name=game]:checked").value!=="cards";
+  const needNames=!["cards","tug"].includes(document.querySelector("input[name=game]:checked").value);
   if(needNames&&names.length<2){$("#err").textContent="Hãy nhập ít nhất 2 tên, mỗi tên một dòng.";return}
   $("#err").textContent="";
   st.names=names;st.per=+$("#per").value;st.noRepeat=$("#norepeat").checked;st.sound=$("#sound").checked;
-  st.game=document.querySelector("input[name=game]:checked").value;st.maxd=+$("#maxd").value;st.herd=$("#herd").value;st.teams=+$("#nteam").value;st.ncards=+$("#ncard").value;st.rewards=$("#rewards").value;st.chals=$("#chals").value;st.events=[...document.querySelectorAll(".evk:checked")].map(x=>x.value);st.questions=$("#ques").value;qBag=[];
+  st.game=document.querySelector("input[name=game]:checked").value;st.maxd=+$("#maxd").value;st.herd=$("#herd").value;st.teams=+$("#nteam").value;st.tn0=$("#tn0").value.trim()||"Tuần Lộc Đỏ";st.tn1=$("#tn1").value.trim()||"Tuần Lộc Xanh";st.tt=+$("#tt").value;st.tw=+$("#tw").value;st.tugq=$("#tugq").value;st.ncards=+$("#ncard").value;st.rewards=$("#rewards").value;st.chals=$("#chals").value;st.events=[...document.querySelectorAll(".evk:checked")].map(x=>x.value);st.questions=$("#ques").value;qBag=[];
   st.absent=st.absent.filter(x=>names.includes(x));
   if(needNames&&names.filter(x=>!st.absent.includes(x)).length<2){$("#err").textContent="Cần ít nhất 2 bạn có mặt.";return}
   save();enterGame();
@@ -556,13 +596,13 @@ function enterGame(){
   $("#setup").hidden=true;$("#game").hidden=false;
   mode="idle";ch=null;confetti=[];$("#ov").hidden=true;
   game=st.game||"goat";sndUpd();$("#rot").classList.remove("gone");$("#catch").textContent=(BTN[game]||BTN.goat);
-  {const dom=game==="egg"||game==="cards";cv.hidden=dom;$("#stage").hidden=!dom;$("#catch").hidden=game==="cards"}
+  {const dom=game==="egg"||game==="cards"||game==="tug";cv.hidden=dom;$("#stage").hidden=!dom;$("#catch").hidden=game==="cards"}
   resize();rebuild();
   $("#catch").disabled=empty();
   if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}
 }
 function leaveGame(){
-  eggRun++;$("#game").hidden=true;$("#setup").hidden=false;running=false;
+  eggRun++;tugRun++;if(tug)clearInterval(tug.iv);$("#game").hidden=true;$("#setup").hidden=false;running=false;
   if(document.fullscreenElement)document.exitFullscreen();
   ta.value=st.names.join("\n");refresh();
 }
@@ -577,6 +617,7 @@ function startRound(){
   if(game==="duck"){startDuck();return}
   if(game==="egg"){startEgg();return}
   if(game==="fire"){startFire();return}
+  if(game==="tug"){startTug();return}
   audio();
   $("#ov").hidden=true;
   if(!goats.length)buildGoats();
@@ -735,7 +776,7 @@ function draw(now){
 function loop(now){
   if(!running)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(game==="duck"){updateDuck(dt,now);drawDuck(now)}else if(game==="fire"){updateFire(dt,now);drawFire(now)}else if(game==="egg"||game==="cards"){}else{update(dt,now);draw(now)}
+  if(game==="duck"){updateDuck(dt,now);drawDuck(now)}else if(game==="fire"){updateFire(dt,now);drawFire(now)}else if(game==="egg"||game==="cards"||game==="tug"){}else{update(dt,now);draw(now)}
   requestAnimationFrame(loop);
 }
 
@@ -776,7 +817,7 @@ function whiteKey(im){
   return o;
 }
 /* Nhân vật thiết kế bằng Canva: docs/assets/ch-<tên>.png. Thiếu ảnh nào thì dùng biểu tượng emoji cho nhân vật đó */
-["duck","chicken","pig","cow","sheep","goat","rabbit","horse","kid"].forEach(k=>{
+["duck","chicken","pig","cow","sheep","goat","rabbit","horse","kid","sleigh","reindeer-red","reindeer-blue"].forEach(k=>{
   const im=new Image();im.onload=()=>{try{SPR[k]={c:whiteKey(im)}}catch(e){}};im.src="assets/ch-"+k+".png";
 });
 function drawKid(now){
@@ -804,8 +845,8 @@ function farmEvent(now){
   else if(k==="trip"){T.stun=.9;T.say="Á! Vấp rồi!";tone({t:"triangle",f:[500,120],d:.3,v:.2});T.sayUntil=now+1200}
   else if(k==="bump"){T.stun=.8;T.say="Bùm! Đâm sầm!";T.sayUntil=now+1200;burst(T.x,T.y-S*.4,14);noise({d:.15,v:.4,lp:[600,100]})}
 }
-function empty(){if(game==="duck")return !(duck&&duck.ducks.length);if(game==="egg")return !(egg&&egg.names.length>1);if(game==="fire")return !(fire&&fire.names.length>1);if(game==="cards")return false;return !goats.length}
-function rebuild(){eggRun++;({duck:buildDucks,egg:buildEgg,fire:buildFire,cards:buildCards}[game]||buildGoats)()}
+function empty(){if(game==="duck")return !(duck&&duck.ducks.length);if(game==="egg")return !(egg&&egg.names.length>1);if(game==="fire")return !(fire&&fire.names.length>1);if(game==="cards")return false;if(game==="tug")return !(tug&&tug.qs.length);return !goats.length}
+function rebuild(){eggRun++;({duck:buildDucks,egg:buildEgg,fire:buildFire,cards:buildCards,tug:buildTug}[game]||buildGoats)()}
 function beep(f,d){
   if(!st.sound)return;const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
   o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
@@ -869,7 +910,7 @@ function drawDuck(now){
 }
 
 /* ---------- Ba trò chơi mới ---------- */
-const BTN={goat:"🙈 Chạm vào sân để bắt dê!",farm:"🌾 Chạm vào sân để rượt bắt!",duck:"🦆 Chạm vào sân để đua vịt!",egg:"🥚 Bắn trứng!",fire:"🎆 Chạm để bắn pháo hoa!"};
+const BTN={goat:"🙈 Chạm vào sân để bắt dê!",farm:"🌾 Chạm vào sân để rượt bắt!",duck:"🦆 Chạm vào sân để đua vịt!",egg:"🥚 Bắn trứng!",tug:"🎄 Bắt đầu kéo co!",fire:"🎆 Chạm để bắn pháo hoa!"};
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let eggRun=0,egg=null,fire=null,cd=null;
@@ -1037,9 +1078,101 @@ function advanceCards(){
   renderCards();
 }
 
+/* --- Kéo co Giáng sinh: hai đội thi kiến thức, đáp án xáo trộn riêng cho từng đội --- */
+const DEFAULT_QUIZ=`Lễ Giáng Sinh diễn ra vào ngày nào? | 25 tháng 12 | 1 tháng 1 | 31 tháng 10 | 14 tháng 2
+Đêm 24 tháng 12 thường được gọi là gì? | Đêm Noel | Đêm Trung thu | Đêm giao thừa | Đêm rằm
+Ông già Noel thường mặc áo màu gì? | Đỏ | Xanh lá | Vàng | Đen
+Ông già Noel thường đi trên phương tiện nào? | Xe trượt tuyết | Xe đạp | Tàu hỏa | Máy bay
+Xe trượt tuyết của Ông già Noel được kéo bởi con vật nào? | Tuần lộc | Ngựa | Chó | Voi
+Chú tuần lộc nổi tiếng với chiếc mũi đỏ tên là gì? | Rudolph | Bambi | Simba | Nemo
+Theo truyền thuyết, Ông già Noel sống ở đâu? | Bắc Cực | Nam Cực | Sa mạc | Đại dương
+Ông già Noel chui vào nhà bằng lối nào theo truyền thuyết? | Ống khói | Cổng nhà | Hố ga | Cửa sổ nhà kho
+Tiếng cười đặc trưng của Ông già Noel là gì? | Ho ho ho | Hi hi hi | Ha ha ha | Hu hu hu
+Santa Claus là tên tiếng Anh của ai? | Ông già Noel | Ông Táo | Thần Tài | Ông Bụt
+Merry Christmas có nghĩa là gì? | Giáng Sinh vui vẻ | Chúc mừng sinh nhật | Năm mới vui vẻ | Chào buổi sáng
+Loài cây nào thường được trang trí dịp Giáng Sinh? | Cây thông | Cây tre | Cây phượng | Cây dừa
+Cây thông Noel thuộc nhóm cây nào? | Cây lá kim | Cây ăn quả | Cây thân leo | Cây thủy sinh
+Ngôi sao thường được đặt ở đâu trên cây thông Noel? | Trên đỉnh cây | Dưới gốc cây | Giữa thân cây | Trong chậu cây
+Những quả tròn lấp lánh treo trên cây thông gọi là gì? | Quả châu | Quả bóng bàn | Quả cầu lông | Quả trứng
+Hai màu nào thường dùng để trang trí Giáng Sinh? | Đỏ và xanh lá | Đen và nâu | Tím và xám | Cam và nâu
+Quà Giáng Sinh thường được bỏ vào đâu? | Chiếc tất treo | Tủ lạnh | Nón bảo hiểm | Cặp sách
+Ông già Noel thường mang quà trong thứ gì? | Bao quà lớn | Cặp sách | Giỏ cá | Chai nước
+Bài hát nào quen thuộc dịp Giáng Sinh? | Jingle Bells | Happy Birthday | Quốc ca | Chúc Tết
+Trẻ em thường để món gì cho Ông già Noel đêm Giáng Sinh? | Sữa và bánh quy | Cơm và canh | Phở và trà | Chè và xôi
+Chiếc kẹo hình cây gậy cong dịp Giáng Sinh gọi là gì? | Kẹo gậy | Kẹo mút | Kẹo dẻo | Kẹo bông
+Người tuyết thường có chiếc mũi làm từ gì? | Củ cà rốt | Quả chuối | Củ khoai tây | Nút chai
+Bánh nào thường được làm dịp Giáng Sinh? | Bánh quy gừng | Bánh chưng | Bánh trung thu | Bánh xèo
+Tuyết thường rơi vào mùa nào ở các nước lạnh? | Mùa đông | Mùa hè | Mùa xuân | Mùa thu
+Giáng Sinh ở Việt Nam rơi vào mùa nào? | Mùa đông | Mùa hè | Mùa xuân | Mùa thu
+Nhà thờ nào ở Hà Nội đông người đến chơi dịp Giáng Sinh? | Nhà thờ Lớn | Chùa Một Cột | Văn Miếu | Đền Ngọc Sơn
+Giáng Sinh kỷ niệm ngày sinh của ai? | Chúa Giê-su | Thánh Gióng | Ông Táo | Vua Hùng
+Mỗi chú tuần lộc đeo 3 chiếc chuông. 4 chú tuần lộc có bao nhiêu chiếc chuông? | 12 | 7 | 9 | 16
+Có 20 hộp quà, đã phát đi 8 hộp. Còn lại bao nhiêu hộp quà? | 12 | 10 | 14 | 28
+Ông già Noel có 3 bao quà, mỗi bao 5 món. Tất cả có bao nhiêu món quà? | 15 | 8 | 12 | 20`;
+let tug=null,tugRun=0;
+function parseQuiz(t){return lines(t).map(l=>l.split("|").map(x=>x.trim())).filter(a=>a.length>=3&&a.length<=5&&a.every(Boolean)).map(a=>({q:a[0],o:a.slice(1)}))}
+const jingle=()=>[0,.09,.18,.27].forEach((x,i)=>tone({f:[1760+i*180,1760+i*180],d:.22,v:.12,at:x}));
+function buildTug(){
+  if(tug)clearInterval(tug.iv);
+  const qs=parseQuiz(st.tugq||DEFAULT_QUIZ),run=++tugRun;
+  tug={qs:shuffle(qs),i:-1,n:0,pos:0,phase:"idle",locked:[false,false],order:[[],[]],names:[st.tn0||"Tuần Lộc Đỏ",st.tn1||"Tuần Lộc Xanh"],W:+st.tw||5,T:+st.tt||15,t:0,iv:0,run,score:[0,0],r:{btn:[[],[]]}};
+  const R=tug.r,g=$("#stage");g.className="st-tug";
+  const team=i=>{const d=mk("div","tm "+(i?"tm-b":"tm-r"));R["s"+i]=mk("span",null,"0");d.append(mk("b",null,"🦌 "+tug.names[i]),R["s"+i]);return d};
+  const mid=mk("div","tmid"),bar=mk("div","tbar");R.q=mk("div",null,"Sẵn sàng!");R.tb=mk("i");bar.append(R.tb);mid.append(R.q,bar);
+  const head=mk("div","thd");head.append(team(0),mid,team(1));
+  R.qt=mk("div","tq",qs.length?"Bấm “Bắt đầu kéo co!” để mở câu hỏi đầu tiên":"Chưa có câu hỏi hợp lệ. Mỗi dòng: Câu hỏi | Đáp án đúng | Sai | Sai | Sai");
+  const track=mk("div","ttrack");
+  track.innerHTML='<div class="tline"></div><span class="tfin f-r">🏁</span><span class="tfin f-b">🏁</span>';
+  const sp=(key,emo,cls)=>{const o=SPR[key];if(!o)return mk("span",cls,emo);const c=document.createElement("canvas");c.width=o.c.width;c.height=o.c.height;c.getContext("2d").drawImage(o.c,0,0);c.className="tsp "+cls;return c};
+  const sl=mk("div","tsl");sl.id="tsl";
+  let sleigh;if(SPR.sleigh)sleigh=sp("sleigh","","sli");else{sleigh=mk("span","sl","🛷");sleigh.append(mk("b",null,"🎅"))}
+  sl.append(sp("reindeer-red","🦌","rd"),sp("reindeer-red","🦌","rd"),sleigh,sp("reindeer-blue","🦌","bl"),sp("reindeer-blue","🦌","bl"));
+  track.append(sl);
+  const pan=mk("div","tpanels");
+  for(let i=0;i<2;i++){
+    const p=mk("div","tp "+(i?"tp-b":"tp-r"));p.append(mk("div","tpn",tug.names[i]));
+    for(let k=0;k<4;k++){const b=mk("button","to");b.type="button";b.hidden=true;b.onclick=()=>answer(i,k);R.btn[i][k]=b;p.append(b)}
+    pan.append(p);
+  }
+  g.replaceChildren(head,R.qt,track,pan);
+  $("#left").textContent=qs.length+" câu hỏi";
+}
+function startTug(){audio();$("#ov").hidden=true;if(!tug.qs.length)return;mode="run";$("#catch").disabled=true;nextQ()}
+function nextQ(){
+  const T=tug;T.i++;if(T.i>=T.qs.length){T.qs=shuffle(T.qs);T.i=0}
+  const q=T.qs[T.i];T.cur=q;T.n++;T.locked=[false,false];T.phase="q";T.t=T.T;
+  T.order=[0,1].map(()=>shuffle(q.o.map((_,k)=>k)));
+  T.r.q.textContent="Câu "+T.n;T.r.qt.textContent=q.q;T.r.tb.style.width="100%";
+  for(let i=0;i<2;i++)for(let k=0;k<4;k++){
+    const b=T.r.btn[i][k];b.className="to";b.disabled=false;
+    if(k<q.o.length){b.hidden=false;b.replaceChildren(mk("i",null,"ABCD"[k]),mk("span",null,q.o[T.order[i][k]]),mk("kbd",null,(i?"1234":"QWER")[k]))}else b.hidden=true;
+  }
+  const run=T.run;clearInterval(T.iv);
+  T.iv=setInterval(()=>{if(run!==tugRun){clearInterval(T.iv);return}T.t-=.1;T.r.tb.style.width=Math.max(0,T.t/T.T*100)+"%";if(T.t<=0){clearInterval(T.iv);endQ(null)}},100);
+}
+function answer(i,k){
+  const T=tug;if(!T||T.phase!=="q"||T.locked[i]||k>=T.cur.o.length)return;
+  if(T.order[i][k]===0){endQ(i);return}
+  T.locked[i]=true;T.r.btn[i][k].classList.add("bad");T.r.btn[i].forEach(x=>{x.disabled=true});buzz();
+  if(T.locked[0]&&T.locked[1])endQ(null);
+}
+function endQ(w){
+  const T=tug;clearInterval(T.iv);T.phase="fb";
+  for(let i=0;i<2;i++)T.r.btn[i].forEach((b,k)=>{b.disabled=true;if(!b.hidden&&T.order[i][k]===0)b.classList.add("ok")});
+  if(w!==null){T.score[w]++;T.pos+=w?1:-1;$("#tsl").style.left=(50+T.pos/T.W*38)+"%";T.r["s"+w].textContent=T.score[w];jingle()}
+  else buzz();
+  setTimeout(()=>{if(T.run!==tugRun)return;if(Math.abs(T.pos)>=T.W)endTug(T.pos<0?0:1);else nextQ()},1700);
+}
+function endTug(i){ch={got:[tug.names[i]],lead:"🏆 Chiến thắng kéo co!",noQ:true};finishRound();chime()}
+document.addEventListener("keydown",e=>{
+  if(game!=="tug"||$("#game").hidden||!tug||tug.phase!=="q"||e.ctrlKey||e.metaKey||e.altKey)return;
+  const a={KeyQ:0,KeyW:1,KeyE:2,KeyR:3},b={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3};
+  if(e.code in a){e.preventDefault();answer(0,a[e.code])}else if(e.code in b){e.preventDefault();answer(1,b[e.code])}
+});
+
 /* ---------- Khởi động ---------- */
 /* Biểu tượng thiết kế bằng Canva: docs/assets/ic-<trò>.png (goat, farm, egg, fire, cards, duck). Thiếu thì dùng emoji */
-["goat","farm","egg","fire","cards","duck"].forEach(k=>{
+["goat","farm","egg","fire","cards","duck","tug"].forEach(k=>{
   const im=new Image();
   im.onload=()=>{try{
     const c=whiteKey(im),n=Math.max(c.width,c.height),q=document.createElement("canvas");q.width=q.height=n;
@@ -1054,11 +1187,12 @@ $("#per").value=String(st.per);
 $("#norepeat").checked=st.noRepeat;
 $("#sound").checked=st.sound;
 $("#ques").value=st.questions;$("#maxd").value=String(st.maxd||0);
+$("#tn0").value=st.tn0;$("#tn1").value=st.tn1;$("#tt").value=String(st.tt);$("#tw").value=String(st.tw);if((st.tugq||"").startsWith("Ông già Noel thường đi trên phương tiện nào? | Xe trượt tuyết | Xe đạp | Tàu hỏa | Máy bay\nLễ Giáng Sinh diễn ra vào ngày nào? | 25 tháng 12 | 1 tháng 1 | 31 tháng 10 | 14 tháng 2"))st.tugq="";
+$("#tugq").value=st.tugq||DEFAULT_QUIZ;$("#tugdef").onclick=()=>{$("#tugq").value=DEFAULT_QUIZ};
 $("#herd").value=st.herd||"all";$("#nteam").value=String(st.teams||2);$("#ncard").value=String(st.ncards||16);$("#rewards").value=st.rewards||"";$("#chals").value=st.chals||"";document.querySelectorAll(".evk").forEach(x=>x.checked=(st.events||[]).includes(x.value));
-document.querySelector("input[name=game][value="+(["duck","farm","egg","fire","cards"].includes(st.game)?st.game:"goat")+"]").checked=true;syncOpts();fillCls();
+document.querySelector("input[name=game][value="+(["duck","farm","egg","fire","cards","tug"].includes(st.game)?st.game:"goat")+"]").checked=true;syncOpts();fillCls();
 refresh();
 })();
 </script>
-<vndoc-footer variant="full" logo="https://net-chu.vndoc.edu.vn/vndoc-logo.png"></vndoc-footer>
 </body>
 </html>
