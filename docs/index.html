@@ -481,7 +481,7 @@ $("#savecls").onclick=()=>{
   let i=st.classes.findIndex(c=>c.n===name);if(i<0){st.classes.push({n:name,names});i=st.classes.length-1}else st.classes[i]={n:name,names};
   save();fillCls(i);note("Đã lưu lớp “"+name+"” ("+names.length+" bạn) trên trình duyệt này.")};
 $("#delcls").onclick=()=>{const i=$("#cls").value;if(i===""||!confirm("Xóa lớp “"+st.classes[+i].n+"”?"))return;st.classes.splice(+i,1);save();fillCls();note("Đã xóa lớp.")};
-document.querySelectorAll("input[name=game]").forEach(r=>r.addEventListener("change",syncOpts));
+document.querySelectorAll("input[name=game]").forEach(r=>r.addEventListener("change",()=>{syncOpts();const url=new URL(location.href);url.searchParams.set("game",r.value);history.replaceState(null,"",url)}));
 function syncOpts(){const v=document.querySelector("input[name=game]:checked").value;$("#optGoat").hidden=!(v==="goat"||v==="farm");$("#optDuck").hidden=v!=="duck";$("#optFarm").hidden=v!=="farm";$("#optCards").hidden=v!=="cards";$("#optTug").hidden=v!=="tug";$("#optNo").hidden=v==="tug"||v==="cards";document.querySelector(".opts details.qs").hidden=v==="tug";document.querySelector(".cols").classList.toggle("nolist",v==="cards"||v==="tug");$("#gdesc").textContent=document.querySelector("input[name=game]:checked").parentElement.dataset.d||""}
 let qBag=[];
 function qList(){return st.questions.split(/\n+/).map(x=>x.replace(/^\s*\d+\s*[.)\-:]\s*/,"").trim()).filter(Boolean)}
@@ -1190,7 +1190,10 @@ $("#ques").value=st.questions;$("#maxd").value=String(st.maxd||0);
 $("#tn0").value=st.tn0;$("#tn1").value=st.tn1;$("#tt").value=String(st.tt);$("#tw").value=String(st.tw);if((st.tugq||"").startsWith("Ông già Noel thường đi trên phương tiện nào? | Xe trượt tuyết | Xe đạp | Tàu hỏa | Máy bay\nLễ Giáng Sinh diễn ra vào ngày nào? | 25 tháng 12 | 1 tháng 1 | 31 tháng 10 | 14 tháng 2"))st.tugq="";
 $("#tugq").value=st.tugq||DEFAULT_QUIZ;$("#tugdef").onclick=()=>{$("#tugq").value=DEFAULT_QUIZ};
 $("#herd").value=st.herd||"all";$("#nteam").value=String(st.teams||2);$("#ncard").value=String(st.ncards||16);$("#rewards").value=st.rewards||"";$("#chals").value=st.chals||"";document.querySelectorAll(".evk").forEach(x=>x.checked=(st.events||[]).includes(x.value));
-document.querySelector("input[name=game][value="+(["duck","farm","egg","fire","cards","tug"].includes(st.game)?st.game:"goat")+"]").checked=true;syncOpts();fillCls();
+const validGames=["goat","farm","egg","fire","cards","duck","tug"];
+const requestedGame=new URLSearchParams(location.search).get("game");
+const initialGame=validGames.includes(requestedGame)?requestedGame:(validGames.includes(st.game)?st.game:"goat");
+document.querySelector("input[name=game][value="+initialGame+"]").checked=true;syncOpts();fillCls();
 refresh();
 })();
 </script>
